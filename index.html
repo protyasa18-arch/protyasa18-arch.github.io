@@ -1,12 +1,542 @@
-<!DOCTYPE html>
-<html lang="bn">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>আমার ওয়েবসাইট</title>
-</head>
-<body style="font-family:sans-serif;text-align:center;padding:50px">
-<h1>আসসালামু আলাইকুম 👋</h1>
-<p>আমার ওয়েবসাইট চালু হইছে!</p>
-</body>
-</html>
+<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>প্রত্যাশা সমবায় সমিতি</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+*{box-sizing:border-box;font-family:sans-serif}
+body{margin:0;background:#f0fdf4;padding:12px;padding-bottom:90px}
+h2{margin:4px 0;color:#14532d}h3{color:#14532d}
+.card{background:#fff;padding:14px;border-radius:14px;margin-bottom:12px;box-shadow:0 2px 8px #0001}
+input,select{width:100%;padding:12px;margin:5px 0;border:1px solid #ccc;border-radius:10px;font-size:16px}
+button{background:#16a34a;color:#fff;border:0;padding:12px 16px;border-radius:10px;font-size:16px;margin:5px 2px;cursor:pointer}
+button.small{padding:8px 10px;font-size:14px}
+button.orange{background:#ea580c}
+.hidden{display:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#dcfce7;padding:12px;border-radius:12px;text-align:center}
+.stat span{display:block;font-size:14px}.stat b{font-size:20px;color:#14532d}
+.box{background:#f0fdf4;border:1px solid #bbf7d0;padding:10px;border-radius:10px;margin:6px 0}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}
+th,td{border:1px solid #ccc;padding:7px;text-align:left}
+th{background:#14532d;color:#fff}
+.in{color:#16a34a;font-weight:bold}.out{color:#dc2626;font-weight:bold}
+nav{position:fixed;bottom:0;left:0;right:0;background:#14532d;display:flex;overflow:hidden;padding:6px;z-index:9}
+nav button{background:transparent;white-space:nowrap;padding:10px}
+nav button.active{background:#16a34a}
+#lock{position:fixed;inset:0;background:#14532d;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;z-index:99;text-align:center}
+#lock input,#lock select{max-width:340px;text-align:center;text-align-last:center;font-size:18px}
+#lock option{text-align:center}
+#lock button{width:100%;max-width:340px;background:#fff;color:#14532d;font-weight:bold}
+#logo,#lockLogo{width:90px;height:90px;border-radius:50%;object-fit:cover;display:none}
+@media print{nav,#lock,button{display:none}}
+</style></head><body>
+<div id="lock"><span id="lockEmoji" style="font-size:70px">🌱</span>
+<img id="lockLogo"><h1>প্রত্যাশা সমবায় সমিতি</h1>
+<select id="loginStaff"><option value="">ম্যানেজার</option></select>
+<input id="pin" type="number" placeholder="PIN দিন">
+<button onclick="checkPin()">🔐 প্রবেশ করুন</button></div>
+<div style="text-align:center"><span id="logoEmoji" style="font-size:50px">🌱</span>
+<img id="logo"><h2>প্রত্যাশা সমবায় সমিতি</h2>
+<p id="who"></p><p id="status">🟡 কানেক্ট হচ্ছে...</p>
+<button class="small orange" onclick="backup()">⬇️ ব্যাকআপ</button></div>
+<div id="tab-home"><div class="card"><h3>🏠 ড্যাশবোর্ড</h3><div class="grid">
+<div class="stat"><span>সদস্য</span><b id="tMember">0</b></div>
+<div class="stat"><span>মোট সঞ্চয়</span><b id="tSavings">0৳</b></div>
+<div class="stat"><span>মোট শেয়ার</span><b id="tShare">0৳</b></div>
+<div class="stat"><span>মোট ঋণ</span><b id="tLoan">0৳</b></div>
+<div class="stat"><span>মোট আদায়</span><b id="tCollect">0৳</b></div>
+<div class="stat"><span>ঋণ বাকি</span><b id="tDue">0৳</b></div>
+<div class="stat"><span>আজ আদায়</span><b id="tToday">0৳</b></div>
+<div class="stat"><span>DPS</span><b id="tDps">0৳</b></div>
+<div class="stat"><span>FDR</span><b id="tFdr">0৳</b></div>
+<div class="stat"><span>বীমা</span><b id="tIns">0৳</b></div>
+<div class="stat"><span>হাতে ক্যাশ</span><b id="tCash">0৳</b></div>
+<div class="stat"><span>ব্যাংক</span><b id="tBank">0৳</b></div>
+</div><h3>🚨 বকেয়া</h3><div id="dueList"></div></div></div>
+<div id="tab-member" class="hidden"><div class="card"><h3>👥 সদস্য যোগ</h3>
+<input id="mName" placeholder="নাম"><input id="mPhone" placeholder="মোবাইল">
+<input id="mNid" placeholder="NID"><input id="mAddr" placeholder="ঠিকানা">
+<button onclick="addMember()">সদস্য যোগ করুন</button>
+<input id="q" placeholder="🔍 নাম / মোবাইল খুঁজুন" oninput="render()">
+<div id="memberList"></div></div></div>
+<div id="tab-savings" class="hidden"><div class="card"><h3>💰 সঞ্চয়</h3>
+<select id="sMember"></select><input id="sAmount" type="number" placeholder="টাকা">
+<button onclick="addSavings(1)">জমা</button>
+<button class="orange" onclick="addSavings(-1)">উত্তোলন</button>
+<div id="savingsList"></div></div></div>
+<div id="tab-share" class="hidden"><div class="card"><h3>📈 মালিকদের শেয়ার</h3>
+<select id="shMember"></select>
+<input id="shAmount" type="number" placeholder="শেয়ারের টাকা">
+<button onclick="addShare(1)">শেয়ার জমা</button>
+<button class="orange" onclick="addShare(-1)">উত্তোলন</button>
+<button class="orange" onclick="addShareProfit()">💹 20% মুনাফা যোগ করুন</button>
+<h3>কার কত শেয়ার</h3><div id="shareList"></div>
+<h3>শেয়ারের ইতিহাস</h3><div id="shareHist"></div></div></div>
+<div id="tab-insurance" class="hidden"><div class="card"><h3>🛡️ বীমা</h3>
+<select id="iMember"></select><input id="iAmount" type="number" placeholder="বীমার টাকা">
+<button onclick="addInsurance()">বীমা জমা</button>
+<h3>সবার বীমা একসাথে</h3>
+<input id="iAutoAmt" type="number" placeholder="প্রতি জনের বীমা">
+<button class="orange" onclick="autoInsurance()">সবার বীমা যোগ করুন</button>
+<div id="insuranceList"></div></div></div><div id="tab-dps" class="hidden"><div class="card"><h3>🏦 DPS খুলুন</h3>
+<select id="dMember"></select><select id="dAmount"></select>
+<select id="dTerm"><option value="1">১ বছর</option><option value="2">২ বছর</option>
+<option value="3">৩ বছর</option><option value="5">৫ বছর</option></select>
+<input id="dStart" type="date"><button onclick="addDps()">DPS খুলুন</button>
+<div id="dpsList"></div></div></div>
+<div id="tab-fdr" class="hidden"><div class="card"><h3>🏦 FDR খুলুন</h3>
+<select id="fMember"></select><input id="fAmount" type="number" placeholder="টাকার পরিমাণ">
+<input id="fStart" type="date"><button onclick="addFdr()">FDR খুলুন</button>
+<div id="fdrList"></div></div></div>
+<div id="tab-loan" class="hidden"><div class="card"><h3>💸 ঋণ দিন</h3>
+<select id="lMember"></select>
+<select id="lType" onchange="loanDefaults()"><option>দৈনিক</option><option value="সাপ্তাহিক">সাপ্তাহিক দুর্জয়</option><option>মৌসুমী বিদ্যানন</option><option value="মাসিক">মাসিক দয়াল</option></select>
+<input id="lAmount" type="number" placeholder="ঋণের টাকা" oninput="calcLoan()">
+<input id="lInterest" type="number" placeholder="সার্ভিস চার্জ %" oninput="calcLoan()">
+<input id="lInstall" type="number" placeholder="কিস্তি সংখ্যা" oninput="calcLoan()">
+<label>শেষ তারিখ</label><input id="lDue" type="date">
+<p id="calc" style="font-weight:bold;color:#15803d"></p>
+<button onclick="addLoan()">ঋণ বিতরণ করুন</button><div id="loanList"></div></div></div>
+<div id="tab-collect" class="hidden"><div class="card"><h3>🧾 কিস্তি আদায়</h3>
+<select id="cLoan"></select><input id="cAmount" type="number" placeholder="আদায়ের টাকা">
+<button onclick="collect()">আদায় করুন</button><div id="receipt"></div>
+<h3>আদায়ের ইতিহাস</h3><div id="historyList"></div></div></div>
+<div id="tab-ledger" class="hidden"><div class="card"><h3>📒 লেজার</h3>
+<select id="ledgerType" onchange="renderLedger()">
+<option value="all">সব হিসাব</option><option value="member">সদস্য অনুযায়ী</option>
+<option value="savings">সঞ্চয়</option><option value="share">শেয়ার</option>
+<option value="insurance">বীমা</option><option value="dps">DPS</option>
+<option value="fdr">FDR</option><option value="loan">ঋণ</option>
+<option value="staff">স্টাফ অনুযায়ী</option><option value="cash">ক্যাশ</option></select>
+<select id="ledgerPerson" onchange="renderLedger()"></select>
+<label>তারিখ থেকে</label><input type="date" id="lFrom" onchange="renderLedger()">
+<label>তারিখ পর্যন্ত</label><input type="date" id="lTo" onchange="renderLedger()">
+<div id="ledgerSum"></div><div id="ledgerList"></div></div></div>
+<div id="tab-cashbook" class="hidden"><div class="card"><h3>📒 ক্যাশবই</h3>
+<div class="grid">
+<div class="stat"><span>আজ রিসিভ</span><b id="cbIn" style="color:#16a34a">0৳</b></div>
+<div class="stat"><span>আজ পেমেন্ট</span><b id="cbOut" style="color:#dc2626">0৳</b></div>
+<div class="stat"><span>হাতে ক্যাশ</span><b id="cbCash">0৳</b></div>
+<div class="stat"><span>মোট লেনদেন</span><b id="cbCount">0</b></div></div>
+<label>তারিখ থেকে</label><input type="date" id="cbFrom" onchange="renderCash()">
+<label>তারিখ পর্যন্ত</label><input id="cbTo" type="date" onchange="renderCash()">
+<input id="cbQ" placeholder="🔍 নাম লিখে খুঁজুন" oninput="renderCash()">
+<button class="small" onclick="cbToday()">আজ</button>
+<button class="small" onclick="cbMonth()">এই মাস</button>
+<button class="small orange" onclick="cbAll()">সব</button>
+<div id="cashList" style="margin-top:10px"></div></div><div class="card"><h3>💸 খরচ</h3><input id="eTitle" placeholder="খরচের নাম">
+<input id="eAmount" type="number" placeholder="টাকা">
+<button class="orange" onclick="addExpense()">খরচ যোগ করুন</button>
+<div id="expenseList"></div></div></div>
+<div id="tab-staff" class="hidden"><div class="card"><h3>👨‍💼 কর্মী যোগ</h3>
+<input id="stName" placeholder="নাম"><input id="stPhone" placeholder="মোবাইল">
+<select id="stRole"><option>মাঠকর্মী</option><option>হিসাবরক্ষক</option><option>ম্যানেজার</option></select>
+<input id="stSalary" type="number" placeholder="মাসিক বেতন">
+<input id="stPin" type="number" placeholder="4 সংখ্যার PIN">
+<button onclick="addStaff()">কর্মী যোগ করুন</button><div id="staffList"></div></div></div>
+<div id="tab-settings" class="hidden"><div class="card"><h3>⚙️ সেটিংস</h3>
+<label>লোগো</label><input type="file" id="logoFile" accept="image/*">
+<label>শেয়ার মুনাফা %</label><input id="setShare" type="number">
+<label>FDR মুনাফা %</label><input id="setFdr" type="number">
+<label>DPS ১ বছর %</label><input id="setDps1" type="number">
+<label>DPS ২+ বছর %</label><input id="setDps2" type="number">
+<label>দৈনিক ঋণ %</label><input id="setDaily" type="number">
+<label>সাপ্তাহিক দুর্জয় %</label><input id="setWeekly" type="number">
+<label>মাসিক দয়াল %</label><input id="setMonthly" type="number">
+<label>💵 ওপেনিং ক্যাশ (হাতে নগদ)</label><input id="openCash" type="number" placeholder="যেমন: 50000">
+<label>🏦 ওপেনিং ব্যাংক ব্যালান্স</label><input id="openBank" type="number" placeholder="যেমন: 200000">
+<button onclick="saveSettings()">সেভ করুন</button></div></div>
+<div id="tab-reports" class="hidden"><div class="card"><h3>📊 রিপোর্ট</h3>
+<label>তারিখ থেকে</label><input type="date" id="rFrom">
+<label>তারিখ পর্যন্ত</label><input type="date" id="rTo">
+<button class="small" onclick="setRange('daily')">দৈনিক</button>
+<button class="small" onclick="setRange('monthly')">মাসিক</button>
+<button class="small" onclick="setRange('yearly')">বার্ষিক</button><br>
+<button class="small" onclick="showReceipt()">রিসিভ পেমেন্ট</button>
+<button class="small" onclick="showIncome()">আয় ব্যয়</button>
+<button class="small" onclick="showBalance()">ব্যালেন্স শীট</button>
+<button class="small" onclick="showLoanReport()">💸 ঋণ অনুযায়ী</button>
+<button class="small" onclick="showStaffReport()">স্টাফ অনুযায়ী</button>
+<button class="small orange" onclick="showCompile()">কম্পাইল</button>
+<button onclick="window.print()">🖨️ প্রিন্ট / PDF</button>
+<div id="report"></div></div></div>
+<nav id="nav"></nav>
+<script>
+var members=[],loans=[],hist=[],savings=[],shares=[],expenses=[],staff=[],salaries=[],dps=[],fdr=[],payouts=[],insurance=[];
+var settings={share:20,fdr:12,dps1:6,dps2:10,daily:14,weekly:20,monthly:20,openCash:0,openBank:0},myStaff='ম্যানেজার',myRole='ম্যানেজার',ref=null;
+function $(i){return document.getElementById(i)}
+function today(){return new Date().toISOString().slice(0,10)}
+function paidOf(l){return Math.max(0,(l.total||l.amt)-(l.due||0))}
+function typeName(t){return {'সাপ্তাহিক':'সাপ্তাহিক দুর্জয়','মাসিক':'মাসিক দয়াল'}[t]||t}
+function checkPin(){var id=$('loginStaff').value,p=$('pin').value;
+if(!id){if(p==='9999'){myStaff='ম্যানেজার';myRole='ম্যানেজার';enter()}else alert('ভুল PIN, ম্যানেজার PIN 9999');return}
+var s=staff.find(function(x){return x.id==id});
+if(s&&String(s.pin)===p){myStaff=s.name;myRole=s.role;enter()}else alert('ভুল PIN')}
+function enter(){$('lock').style.display='none';$('who').innerText='👤 '+myStaff+' ('+myRole+')';render()}try{
+firebase.initializeApp({apiKey:"AIzaSyBo3ZpXN2fmhOdzApujd89Sl0THUYIzRwg",authDomain:"protyasha-somobay-somiti-12365.firebaseapp.com",databaseURL:"https://protyasha-somobay-somiti-12365-default-rtdb.firebaseio.com",projectId:"protyasha-somobay-somiti-12365",storageBucket:"protyasha-somobay-somiti-12365.firebasestorage.app",messagingSenderId:"406289545676",appId:"1:406289545676:web:4256c88fbee65ae1fe4569"});
+ref=firebase.database().ref('prottasha');
+}catch(e){$('status').innerText='🔴 অনলাইন কানেক্ট হয়নি'}
+var tabs=[['home','🏠 হোম'],['member','👥 সদস্য'],['savings','💰 সঞ্চয়'],['share','📈 শেয়ার'],['insurance','🛡️ বীমা'],['dps','🏦 DPS'],['fdr','🏦 FDR'],['loan','💸 ঋণ'],['collect','🧾 আদায়'],['ledger','📒 লেজার'],['cashbook','📒 ক্যাশবই'],['staff','👨‍💼 কর্মী'],['settings','⚙️ সেটিংস'],['reports','📊 রিপোর্ট']];
+$('nav').innerHTML=tabs.map(function(t){return '<button id="btn-'+t[0]+'" onclick="show(\''+t[0]+'\')">'+t[1]+'</button>'}).join('');
+for(var i=100;i<=1000;i+=100)$('dAmount').innerHTML+='<option value="'+i+'">মাসে '+i+' টাকা</option>';
+$('dStart').value=today();$('fStart').value=today();
+function loadLogo(){try{var l=localStorage.getItem('prottasha_logo');if(l){$('logo').src=l;$('logo').style.display='inline-block';$('logoEmoji').style.display='none';$('lockLogo').src=l;$('lockLogo').style.display='block';$('lockEmoji').style.display='none'}}catch(e){}}
+$('logoFile').onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(ev){try{localStorage.setItem('prottasha_logo',ev.target.result)}catch(x){}$('logo').src=ev.target.result;$('logo').style.display='inline-block';$('logoEmoji').style.display='none'};r.readAsDataURL(f)};
+loadLogo();
+function show(id){tabs.forEach(function(t){$('tab-'+t[0]).classList.add('hidden')});$('tab-'+id).classList.remove('hidden');
+document.querySelectorAll('nav button').forEach(function(b){b.classList.remove('active')});$('btn-'+id).classList.add('active');render()}
+function data(){return{members:members,loans:loans,hist:hist,savings:savings,shares:shares,expenses:expenses,staff:staff,salaries:salaries,dps:dps,fdr:fdr,payouts:payouts,insurance:insurance,settings:settings,lastBy:myStaff}}
+function save(){if(ref)ref.set(data());render()}
+function backup(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data())]));a.download='backup.json';a.click()}
+if(ref)ref.on('value',function(s){var d=s.val();if(d){members=d.members||[];loans=d.loans||[];hist=d.hist||[];savings=d.savings||[];
+shares=d.shares||[];expenses=d.expenses||[];staff=d.staff||[];salaries=d.salaries||[];dps=d.dps||[];fdr=d.fdr||[];payouts=d.payouts||[];
+insurance=d.insurance||[];if(d.settings)settings=d.settings;if(settings.share===undefined)settings.share=20;
+$('status').innerText='🟢 অনলাইন Live - '+(d.lastBy||'')}
+fillSettings();loanDefaults();render()});
+function fillSettings(){$('setShare').value=settings.share;$('setFdr').value=settings.fdr;$('setDps1').value=settings.dps1;$('setDps2').value=settings.dps2;
+$('setDaily').value=settings.daily;$('setWeekly').value=settings.weekly;$('setMonthly').value=settings.monthly;
+$('openCash').value=settings.openCash||0;$('openBank').value=settings.openBank||0}
+function saveSettings(){settings={share:+$('setShare').value,fdr:+$('setFdr').value,dps1:+$('setDps1').value,dps2:+$('setDps2').value,daily:+$('setDaily').value,weekly:+$('setWeekly').value,monthly:+$('setMonthly').value,openCash:+$('openCash').value,openBank:+$('openBank').value};save();alert('Save হয়েছে')}
+function dpsPaid(d){return (d.deposits||[]).reduce(function(a,b){return a+b.amt},0)}
+function shareOf(name){return shares.filter(function(s){return s.name===name}).reduce(function(a,b){return a+b.amt},0)}
+function entries(){var e=[];
+if(settings.openCash)e.push({iso:'2000-01-01',cat:'cash',member:'',by:'ওপেনিং',text:'💵 ওপেনিং ক্যাশ',inAmt:settings.openCash,outAmt:0});
+savings.forEach(function(s){e.push({iso:s.iso,cat:'savings',member:s.name,by:s.by,text:'সঞ্চয় '+s.type+' - '+s.name,inAmt:s.amt>0?s.amt:0,outAmt:s.amt<0?-s.amt:0})});
+shares.forEach(function(s){e.push({iso:s.iso,cat:'share',member:s.name,by:s.by,text:'শেয়ার '+(s.profit?'মুনাফা':s.amt>0?'জমা':'উত্তোলন')+' - '+s.name,inAmt:s.amt>0?s.amt:0,outAmt:s.amt<0?-s.amt:0})});
+insurance.forEach(function(s){e.push({iso:s.iso,cat:'insurance',member:s.name,by:s.by,text:'বীমা জমা - '+s.name,inAmt:s.amt,outAmt:0})});
+loans.forEach(function(l){e.push({iso:l.created,cat:'loan',member:l.name,by:l.by,text:'ঋণ বিতরণ ('+typeName(l.type)+') - '+l.name,inAmt:0,outAmt:l.amt})});
+hist.forEach(function(h){e.push({iso:h.iso,cat:'loan',member:h.name,by:h.by,text:'কিস্তি আদায় - '+h.name,inAmt:h.amt,outAmt:0})});
+dps.forEach(function(d){(d.deposits||[]).forEach(function(x){e.push({iso:x.iso,cat:'dps',member:d.name,by:x.by,text:'DPS জমা - '+d.name,inAmt:x.amt,outAmt:0})})});
+fdr.forEach(function(f){e.push({iso:f.start,cat:'fdr',member:f.name,by:f.by,text:'FDR জমা - '+f.name,inAmt:f.amt,outAmt:0})});
+payouts.forEach(function(p){e.push({iso:p.iso,cat:'cash',member:'',by:p.by,text:p.title,inAmt:0,outAmt:p.amt})});
+expenses.forEach(function(x){e.push({iso:x.iso,cat:'cash',member:'',by:x.by,text:'খরচ - '+x.title,inAmt:0,outAmt:x.amt})});
+members.forEach(function(m){var rec=savings.filter(function(s){return s.name===m.name}).reduce(function(a,b){return a+b.amt},0);
+var diff=(m.savings||0)-rec;if(diff>0)e.push({iso:'2000-01-02',cat:'savings',member:m.name,by:'আগের হিসাব',text:'আগের সঞ্চয় - '+m.name,inAmt:diff,outAmt:0})});
+loans.forEach(function(l){var rec=hist.filter(function(h){return h.name===l.name}).reduce(function(a,b){return a+b.amt},0);
+var diff=paidOf(l)-rec;if(diff>0)e.push({iso:l.created||'2000-01-03',cat:'loan',member:l.name,by:'আগের হিসাব',text:'আগের কিস্তি আদায় - '+l.name,inAmt:diff,outAmt:0})});
+return e.sort(function(a,b){return (a.iso||'').localeCompare(b.iso||'')})}function opts(id){var el=$(id),v=el.value;el.innerHTML=members.map(function(m){return '<option value="'+m.name+'">'+m.name+' ('+m.phone+')</option>'}).join('');if(v)el.value=v}
+function render(){
+['sMember','shMember','iMember','dMember','fMember','lMember'].forEach(opts);
+var cur=$('loginStaff').value;
+$('loginStaff').innerHTML='<option value="">ম্যানেজার</option>'+staff.map(function(s){return '<option value="'+s.id+'">'+s.name+' ('+s.role+')</option>'}).join('');
+if(cur)$('loginStaff').value=cur;
+$('cLoan').innerHTML=loans.filter(function(l){return l.due>0}).map(function(l){return '<option value="'+l.id+'">'+l.name+' বাকি '+l.due+'৳</option>'}).join('');
+var tSavings=members.reduce(function(a,m){return a+(m.savings||0)},0);
+var tShare=shares.reduce(function(a,s){return a+s.amt},0);
+var tLoan=loans.reduce(function(a,l){return a+l.amt},0);
+var tDue=loans.reduce(function(a,l){return a+(l.due||0)},0);
+var tCollect=loans.reduce(function(a,l){return a+paidOf(l)},0);
+var tDps=dps.filter(function(d){return !d.closed}).reduce(function(a,d){return a+dpsPaid(d)},0);
+var tFdr=fdr.filter(function(f){return !f.closed}).reduce(function(a,f){return a+f.amt},0);
+var tIns=insurance.reduce(function(a,i){return a+i.amt},0);
+var ent=entries();
+var cash=ent.reduce(function(a,e){return a+e.inAmt-e.outAmt},0);
+$('tMember').innerText=members.length;$('tSavings').innerText=tSavings+'৳';
+$('tShare').innerText=tShare+'৳';$('tLoan').innerText=tLoan+'৳';
+$('tCollect').innerText=tCollect+'৳';$('tDue').innerText=tDue+'৳';
+$('tDps').innerText=tDps+'৳';$('tFdr').innerText=tFdr+'৳';$('tIns').innerText=tIns+'৳';
+$('tCash').innerText=cash+'৳';$('tBank').innerText=(settings.openBank||0)+'৳';
+$('tToday').innerText=hist.filter(function(h){return h.iso===today()}).reduce(function(a,h){return a+h.amt},0)+'৳';
+$('dueList').innerHTML=loans.filter(function(l){return l.due>0&&l.dueDate<today()}).map(function(l){
+return '<div class="box">🔴 '+l.name+' | বাকি '+l.due+'৳ | শেষ '+l.dueDate+'</div>'}).join('')||'বকেয়া নাই';
+var q=($('q').value||'').toLowerCase();
+$('memberList').innerHTML=members.filter(function(m){return(m.name+m.phone).toLowerCase().includes(q)}).map(function(m){
+var loan=loans.filter(function(l){return l.name===m.name}).reduce(function(a,l){return a+(l.due||0)},0);
+var ins=insurance.filter(function(i){return i.name===m.name}).reduce(function(a,i){return a+i.amt},0);
+var sh=shareOf(m.name);
+return '<div class="box"><b>'+m.name+'</b> '+m.phone+'<br>সঞ্চয় '+(m.savings||0)+'৳'+(sh?' | শেয়ার '+sh+'৳':'')+' | বীমা '+ins+'৳ | ঋণ বাকি '+loan+'৳<br><button class="small orange" onclick="delMember('+m.id+')">🗑️ মুছুন</button></div>'}).join('')||'সদস্য নাই';
+$('savingsList').innerHTML=savings.slice(-30).reverse().map(function(s){return '<div class="box">'+s.date+' | '+s.name+' | '+s.type+' | '+s.amt+'৳ | '+s.by+'</div>'}).join('');
+var names=[...new Set(shares.map(function(s){return s.name}))];
+$('shareList').innerHTML=names.map(function(n){var b=shareOf(n);
+return '<div class="box"><b>'+n+'</b> | শেয়ার '+b+'৳ | মুনাফা হবে '+Math.round(b*(settings.share||20)/100)+'৳</div>'}).join('')||'শেয়ার নাই';
+$('shareHist').innerHTML=shares.slice(-30).reverse().map(function(s){
+return '<div class="box">'+s.date+' | '+s.name+' | '+(s.profit?'💹 মুনাফা':s.amt>0?'জমা':'উত্তোলন')+' '+s.amt+'৳ | '+s.by+'</div>'}).join('');
+$('insuranceList').innerHTML=insurance.slice(-30).reverse().map(function(i){return '<div class="box">'+i.date+' | '+i.name+' | '+i.amt+'৳ | '+i.by+'</div>'}).join('');
+renderDps();renderFdr();renderLoan();renderStaff();renderCash();renderLedger();
+$('historyList').innerHTML=hist.slice(-30).reverse().map(function(h){return '<div class="box">'+h.date+' | '+h.name+' | '+h.amt+'৳ | '+h.by+'</div>'}).join('');
+$('expenseList').innerHTML=expenses.slice(-20).reverse().map(function(e){return '<div class="box">'+e.date+' | '+e.title+' | '+e.amt+'৳ | '+e.by+'</div>'}).join('');
+}
+function addMember(){if(!$('mName').value)return alert('নাম দিন');
+members.push({id:Date.now(),name:$('mName').value,phone:$('mPhone').value,nid:$('mNid').value,addr:$('mAddr').value,savings:0});
+$('mName').value=$('mPhone').value=$('mNid').value=$('mAddr').value='';save()}
+function delMember(id){var m=members.find(function(x){return x.id===id});
+if(!confirm(m.name+' মুছে ফেলবেন?'))return;members=members.filter(function(x){return x.id!==id});save()}
+function addSavings(dir){var n=$('sMember').value,a=+$('sAmount').value;if(!n||!a)return alert('সদস্য ও টাকা দিন');
+var m=members.find(function(x){return x.name===n});
+if(dir<0&&(m.savings||0)<a)return alert('সঞ্চয় কম আছে');
+m.savings=(m.savings||0)+dir*a;
+savings.push({name:n,amt:dir*a,type:dir>0?'জমা':'উত্তোলন',iso:today(),date:today(),by:myStaff});
+$('sAmount').value='';save()}
+function addShare(dir){var n=$('shMember').value,a=+$('shAmount').value;
+if(!n||!a)return alert('মালিক ও টাকা দিন');
+if(dir<0&&shareOf(n)<a)return alert('শেয়ার কম আছে');
+shares.push({name:n,amt:dir*a,iso:today(),date:today(),by:myStaff});
+$('shAmount').value='';save();alert('শেয়ার '+(dir>0?'জমা':'উত্তোলন')+' হয়েছে')}
+function addShareProfit(){var n=$('shMember').value;if(!n)return alert('মালিক সিলেক্ট করুন');
+var b=shareOf(n);if(b<=0)return alert(n+'-এর শেয়ার নাই');
+var p=Math.round(b*(settings.share||20)/100);
+if(!confirm(n+'\nশেয়ার: '+b+'৳\n'+(settings.share||20)+'% মুনাফা: '+p+'৳\nনতুন শেয়ার: '+(b+p)+'৳\n\nযোগ করবেন?'))return;
+shares.push({name:n,amt:p,profit:1,iso:today(),date:today(),by:myStaff});save();
+alert('মুনাফা '+p+'৳ যোগ হয়েছে')}
+function addInsurance(){var n=$('iMember').value,a=+$('iAmount').value;if(!n||!a)return alert('সদস্য ও টাকা দিন');
+insurance.push({name:n,amt:a,iso:today(),date:today(),by:myStaff});$('iAmount').value='';save()}
+function autoInsurance(){var a=+$('iAutoAmt').value;if(!a)return alert('টাকা দিন');
+if(!confirm(members.length+' জনের বীমা '+a+'৳ করে যোগ করবেন?'))return;
+members.forEach(function(m){insurance.push({name:m.name,amt:a,iso:today(),date:today(),by:myStaff})});save();alert('হয়ে গেছে')}function addDps(){var n=$('dMember').value;if(!n)return alert('সদস্য নাই');
+dps.push({id:Date.now(),name:n,amt:+$('dAmount').value,term:+$('dTerm').value,start:$('dStart').value,deposits:[{amt:+$('dAmount').value,iso:today(),by:myStaff}]});save()}
+function depositDps(id){var d=dps.find(function(x){return x.id===id});
+if(!confirm(d.name+' DPS '+d.amt+'৳ জমা?'))return;
+d.deposits=d.deposits||[];d.deposits.push({amt:d.amt,iso:today(),by:myStaff});save()}
+function closeDps(id){var d=dps.find(function(x){return x.id===id});
+var paid=dpsPaid(d),rate=d.term>=2?settings.dps2:settings.dps1,profit=Math.round(paid*rate/100);
+if(!confirm(d.name+'\nজমা '+paid+'৳ + মুনাফা '+profit+'৳\nমোট '+(paid+profit)+'৳ ফেরত?'))return;
+d.closed=1;payouts.push({title:'DPS ফেরত - '+d.name,amt:paid+profit,iso:today(),by:myStaff});save()}
+function renderDps(){$('dpsList').innerHTML=dps.filter(function(d){return !d.closed}).map(function(d){
+return '<div class="box"><b>'+d.name+'</b> মাসে '+d.amt+'৳ | '+d.term+' বছর | শুরু '+d.start+'<br>মোট জমা '+dpsPaid(d)+'৳<br><button class="small" onclick="depositDps('+d.id+')">মাসের জমা</button> <button class="small orange" onclick="closeDps('+d.id+')">বন্ধ / ফেরত</button></div>'}).join('')||'DPS নাই'}
+function addFdr(){var n=$('fMember').value,a=+$('fAmount').value;if(!n||!a)return alert('সদস্য ও টাকা দিন');
+fdr.push({id:Date.now(),name:n,amt:a,start:$('fStart').value,by:myStaff});$('fAmount').value='';save()}
+function closeFdr(id){var f=fdr.find(function(x){return x.id===id});
+var profit=Math.round(f.amt*settings.fdr/100);
+if(!confirm(f.name+'\nআসল '+f.amt+'৳ + মুনাফা '+profit+'৳\nমোট '+(f.amt+profit)+'৳ ফেরত?'))return;
+f.closed=1;payouts.push({title:'FDR ফেরত - '+f.name,amt:f.amt+profit,iso:today(),by:myStaff});save()}
+function renderFdr(){$('fdrList').innerHTML=fdr.filter(function(f){return !f.closed}).map(function(f){
+return '<div class="box"><b>'+f.name+'</b> '+f.amt+'৳ | শুরু '+f.start+'<br>মুনাফা হবে '+Math.round(f.amt*settings.fdr/100)+'৳ <button class="small orange" onclick="closeFdr('+f.id+')">বন্ধ / ফেরত</button></div>'}).join('')||'FDR নাই'}
+function loanDefaults(){var t=$('lType').value;
+var r={'দৈনিক':settings.daily,'সাপ্তাহিক':settings.weekly,'মাসিক':settings.monthly};
+$('lInterest').value=r[t]!==undefined?r[t]:'';
+$('lInstall').value={'দৈনিক':100,'সাপ্তাহিক':45,'মৌসুমী বিদ্যানন':1,'মাসিক':10}[t]||'';
+var d=new Date();d.setDate(d.getDate()+({'দৈনিক':100,'সাপ্তাহিক':315,'মৌসুমী বিদ্যানন':180,'মাসিক':300}[t]||100));
+$('lDue').value=d.toISOString().slice(0,10);calcLoan()}
+function calcLoan(){var a=+$('lAmount').value,p=+$('lInterest').value,n=+$('lInstall').value||1;
+if(!a){$('calc').innerText='';return}
+var total=Math.round(a+a*p/100);
+$('calc').innerText='সার্ভিস চার্জ '+Math.round(a*p/100)+'৳ | মোট ফেরত '+total+'৳ | প্রতি কিস্তি '+Math.ceil(total/n)+'৳'}
+function addLoan(){var n=$('lMember').value,a=+$('lAmount').value,p=+$('lInterest').value,nn=+$('lInstall').value||1;
+if(!n||!a)return alert('সদস্য ও টাকা দিন');
+var total=Math.round(a+a*p/100);
+loans.push({id:Date.now(),name:n,type:$('lType').value,amt:a,interest:p,total:total,install:nn,per:Math.ceil(total/nn),due:total,dueDate:$('lDue').value,created:today(),by:myStaff});
+$('lAmount').value='';$('calc').innerText='';save();alert('ঋণ বিতরণ হয়েছে')}
+function renderLoan(){$('loanList').innerHTML=loans.slice().reverse().map(function(l){
+return '<div class="box"><b>'+l.name+'</b> '+typeName(l.type)+'<br>ঋণ '+l.amt+'৳ | মোট ফেরত '+(l.total||l.amt)+'৳ | আদায় '+paidOf(l)+'৳<br>বাকি '+(l.due||0)+'৳ | কিস্তি '+(l.per||'-')+'৳ | শেষ '+l.dueDate+'<br><button class="small orange" onclick="delLoan('+l.id+')">🗑️ মুছুন</button></div>'}).join('')||'ঋণ নাই'}
+function delLoan(id){if(!confirm('ঋণ মুছে ফেলবেন?'))return;loans=loans.filter(function(l){return l.id!==id});save()}
+function collect(){var id=+$('cLoan').value,a=+$('cAmount').value;
+var l=loans.find(function(x){return x.id===id});if(!l||!a)return alert('ঋণ ও টাকা দিন');
+if(a>l.due)return alert('বাকির বেশি দেওয়া যাবে না');
+l.due-=a;hist.push({name:l.name,amt:a,iso:today(),date:today(),by:myStaff});
+$('receipt').innerHTML='<div class="box">🧾 <b>রশিদ</b><br>'+l.name+'<br>আদায় '+a+'৳ | বাকি '+l.due+'৳<br>'+today()+' | '+myStaff+'<br><button class="small" onclick="window.print()">🖨️ প্রিন্ট</button></div>';
+$('cAmount').value='';save()}
+function addExpense(){var t=$('eTitle').value,a=+$('eAmount').value;if(!t||!a)return alert('খরচের নাম ও টাকা দিন');
+expenses.push({title:t,amt:a,iso:today(),date:today(),by:myStaff});
+$('eTitle').value=$('eAmount').value='';save()}function addStaff(){if(!$('stName').value)return alert('নাম দিন');
+staff.push({id:Date.now(),name:$('stName').value,phone:$('stPhone').value,role:$('stRole').value,salary:+$('stSalary').value,pin:$('stPin').value});
+$('stName').value=$('stPhone').value=$('stSalary').value=$('stPin').value='';save()}
+function paySalary(id){var s=staff.find(function(x){return x.id===id});
+if(!confirm(s.name+' বেতন '+s.salary+'৳ দিবেন?'))return;
+salaries.push({name:s.name,amt:s.salary,iso:today(),by:myStaff});
+expenses.push({title:'বেতন - '+s.name,amt:s.salary,iso:today(),date:today(),by:myStaff});save()}
+function delStaff(id){if(!confirm('কর্মী মুছে ফেলবেন?'))return;staff=staff.filter(function(s){return s.id!==id});save()}
+function renderStaff(){$('staffList').innerHTML=staff.map(function(s){
+return '<div class="box"><b>'+s.name+'</b> '+s.role+' | '+s.phone+'<br>বেতন '+s.salary+'৳ | PIN '+s.pin+'<br><button class="small" onclick="paySalary('+s.id+')">বেতন দিন</button> <button class="small orange" onclick="delStaff('+s.id+')">🗑️ মুছুন</button></div>'}).join('')||'কর্মী নাই'}
+function cbToday(){$('cbFrom').value=$('cbTo').value=today();renderCash()}
+function cbMonth(){var d=new Date();$('cbFrom').value=d.toISOString().slice(0,8)+'01';$('cbTo').value=today();renderCash()}
+function cbAll(){$('cbFrom').value=$('cbTo').value='';renderCash()}
+function renderCash(){if(!$('cashList'))return;
+var from=$('cbFrom').value,to=$('cbTo').value,q=($('cbQ').value||'').toLowerCase();
+var all=entries(),list=all.filter(function(e){return(!from||e.iso>=from)&&(!to||e.iso<=to)&&e.text.toLowerCase().includes(q)});
+var bal=0,rows=all.map(function(e){bal+=e.inAmt-e.outAmt;return{e:e,bal:bal}});
+var rowMap=new Map(rows.map(function(r){return[r.e,r.bal]}));
+$('cbIn').innerText=list.filter(function(e){return e.iso===today()}).reduce(function(a,e){return a+e.inAmt},0)+'৳';
+$('cbOut').innerText=list.filter(function(e){return e.iso===today()}).reduce(function(a,e){return a+e.outAmt},0)+'৳';
+$('cbCash').innerText=all.reduce(function(a,e){return a+e.inAmt-e.outAmt},0)+'৳';
+$('cbCount').innerText=list.length;
+$('cashList').innerHTML='<table><tr><th>তারিখ</th><th>বিবরণ</th><th>রিসিভ</th><th>পেমেন্ট</th><th>ব্যালান্স</th></tr>'+
+list.map(function(e){return '<tr><td>'+e.iso+'</td><td>'+e.text+'<br><small>'+e.by+'</small></td><td class="in">'+(e.inAmt||'')+'</td><td class="out">'+(e.outAmt||'')+'</td><td><b>'+rowMap.get(e)+'</b></td></tr>'}).join('')+'</table>'}
+function renderLedger(){if(!$('ledgerList'))return;
+var t=$('ledgerType').value,person=$('ledgerPerson');
+var people=t==='staff'?[...new Set(entries().map(function(e){return e.by}))]:members.map(function(m){return m.name});
+var cur=person.value;
+person.innerHTML='<option value="">সবাই</option>'+people.map(function(p){return '<option value="'+p+'">'+p+'</option>'}).join('');
+if(cur)person.value=cur;
+var from=$('lFrom').value,to=$('lTo').value;
+var list=entries().filter(function(e){
+if(from&&e.iso<from)return false;if(to&&e.iso>to)return false;
+if(t==='all'||t==='cash')return true;
+if(t==='member')return!person.value||e.member===person.value;
+if(t==='staff')return!person.value||e.by===person.value;
+return e.cat===t&&(!person.value||e.member===person.value)});
+var tin=list.reduce(function(a,e){return a+e.inAmt},0),tout=list.reduce(function(a,e){return a+e.outAmt},0);
+$('ledgerSum').innerHTML='<div class="grid"><div class="stat"><span>মোট রিসিভ</span><b style="color:#16a34a">'+tin+'৳</b></div><div class="stat"><span>মোট পেমেন্ট</span><b style="color:#dc2626">'+tout+'৳</b></div><div class="stat"><span>নিট</span><b>'+(tin-tout)+'৳</b></div><div class="stat"><span>লেনদেন</span><b>'+list.length+'</b></div></div>';
+$('ledgerList').innerHTML='<table><tr><th>তারিখ</th><th>বিবরণ</th><th>রিসিভ</th><th>পেমেন্ট</th></tr>'+
+list.map(function(e){return '<tr><td>'+e.iso+'</td><td>'+e.text+'<br><small>'+e.by+'</small></td><td class="in">'+(e.inAmt||'')+'</td><td class="out">'+(e.outAmt||'')+'</td></tr>'}).join('')+'</table>'}function setRange(k){var d=new Date();
+if(k==='daily')$('rFrom').value=today();
+if(k==='monthly')$('rFrom').value=d.toISOString().slice(0,8)+'01';
+if(k==='yearly')$('rFrom').value=d.getFullYear()+'-01-01';
+$('rTo').value=today()}
+function inRange(list){var f=$('rFrom').value,t=$('rTo').value;
+return list.filter(function(x){var d=x.iso||x.created||x.start;return(!f||d>=f)&&(!t||d<=t)})}
+function table(rows){return '<table>'+rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+c+'</td>'}).join('')+'</tr>'}).join('')+'</table>'}
+function showReceipt(){var sav=inRange(savings),sh=inRange(shares),h=inRange(hist),ins=inRange(insurance);
+var dpsIn=inRange(dps.flatMap(function(d){return(d.deposits||[]).map(function(x){return{iso:x.iso,amt:x.amt}})}));
+var f=inRange(fdr),l=inRange(loans),ex=inRange(expenses),pay=inRange(payouts);
+var rSav=sav.filter(function(s){return s.amt>0}).reduce(function(a,s){return a+s.amt},0);
+var pSav=-sav.filter(function(s){return s.amt<0}).reduce(function(a,s){return a+s.amt},0);
+var rSh=sh.filter(function(s){return s.amt>0}).reduce(function(a,s){return a+s.amt},0);
+var pSh=-sh.filter(function(s){return s.amt<0}).reduce(function(a,s){return a+s.amt},0);
+var rows=[['রিসিভ','টাকা','পেমেন্ট','টাকা'],
+['সঞ্চয় জমা',rSav,'সঞ্চয় উত্তোলন',pSav],
+['শেয়ার জমা',rSh,'শেয়ার উত্তোলন',pSh],
+['কিস্তি আদায়',h.reduce(function(a,x){return a+x.amt},0),'ঋণ বিতরণ',l.reduce(function(a,x){return a+x.amt},0)],
+['বীমা',ins.reduce(function(a,x){return a+x.amt},0),'খরচ',ex.reduce(function(a,x){return a+x.amt},0)],
+['DPS',dpsIn.reduce(function(a,x){return a+x.amt},0),'DPS/FDR ফেরত',pay.reduce(function(a,x){return a+x.amt},0)],
+['FDR',f.reduce(function(a,x){return a+x.amt},0),'','']];
+var tr=rows.slice(1).reduce(function(a,r){return a+r[1]},0),tp=rows.slice(1).reduce(function(a,r){return a+r[3]},0);
+rows.push(['মোট রিসিভ',tr,'মোট পেমেন্ট',tp]);
+$('report').innerHTML='<h3>রিসিভ পেমেন্ট</h3>'+table(rows)}
+function showIncome(){var h=inRange(hist),ex=inRange(expenses);
+var income=loans.reduce(function(a,l){return a+Math.round(l.amt*(l.interest||0)/100)},0);
+var exp=ex.reduce(function(a,x){return a+x.amt},0);
+$('report').innerHTML='<h3>আয় ব্যয়</h3>'+table([['বিবরণ','টাকা'],['সার্ভিস চার্জ আয়',income],['খরচ',exp],['নিট লাভ',income-exp]])}
+function showBalance(){var sav=members.reduce(function(a,m){return a+(m.savings||0)},0);
+var sh=shares.reduce(function(a,s){return a+s.amt},0);
+var due=loans.reduce(function(a,l){return a+(l.due||0)},0);
+var cash=entries().reduce(function(a,e){return a+e.inAmt-e.outAmt},0);
+var ins=insurance.reduce(function(a,i){return a+i.amt},0);
+$('report').innerHTML='<h3>ব্যালেন্স শীট</h3>'+table([['সম্পদ','টাকা','দায়','টাকা'],
+['ঋণ বাকি',due,'সঞ্চয়',sav],['হাতে ক্যাশ',cash,'শেয়ার',sh],
+['ব্যাংক',settings.openBank||0,'বীমা',ins],
+['মোট সম্পদ',due+cash+(settings.openBank||0),'মোট দায়',sav+sh+ins]])}
+function showLoanReport(){var list=inRange(loans);
+$('report').innerHTML='<h3>ঋণ অনুযায়ী রিপোর্ট</h3>'+table([['নাম','ধরন','ঋণ','মোট ফেরত','আদায়','বাকি']].concat(
+list.map(function(l){return[l.name,typeName(l.type),l.amt,l.total||l.amt,paidOf(l),l.due||0]})))}
+function showStaffReport(){var e=inRange(entries());
+var bys=[...new Set(e.map(function(x){return x.by}))];
+var html='<h3>স্টাফ অনুযায়ী</h3>';
+bys.forEach(function(by){var list=e.filter(function(x){return x.by===by});
+var cats=[['সঞ্চয় জমা',function(x){return x.cat==='savings'&&x.inAmt>0}],
+['সঞ্চয় উত্তোলন',function(x){return x.cat==='savings'&&x.outAmt>0}],
+['শেয়ার জমা',function(x){return x.cat==='share'&&x.inAmt>0}],
+['বীমা জমা',function(x){return x.cat==='insurance'}],
+['DPS জমা',function(x){return x.cat==='dps'}],
+['FDR জমা',function(x){return x.cat==='fdr'}],
+['কিস্তি আদায়',function(x){return x.text.indexOf('কিস্তি আদায়')===0}],
+['ঋণ বিতরণ',function(x){return x.text.indexOf('ঋণ বিতরণ')===0}],
+['খরচ / ফেরত',function(x){return x.cat==='cash'&&x.outAmt>0}]];
+html+='<div class="box"><b>'+by+'</b><br>'+cats.map(function(c){
+var s=list.filter(c[1]);if(!s.length)return '';
+return c[0]+': '+s.length+' বার, '+s.reduce(function(a,x){return a+x.inAmt+x.outAmt},0)+'৳<br>'}).join('')+
+'মোট রিসিভ '+list.reduce(function(a,x){return a+x.inAmt},0)+'৳ | পেমেন্ট '+list.reduce(function(a,x){return a+x.outAmt},0)+'৳</div>'});
+$('report').innerHTML=html}
+function showCompile(){var e=inRange(entries());
+var tin=e.reduce(function(a,x){return a+x.inAmt},0),tout=e.reduce(function(a,x){return a+x.outAmt},0);
+$('report').innerHTML='<h3>কম্পাইল</h3>'+table([['বিবরণ','টাকা'],['সদস্য',members.length],
+['মোট সঞ্চয়',members.reduce(function(a,m){return a+(m.savings||0)},0)],
+['মোট শেয়ার',shares.reduce(function(a,s){return a+s.amt},0)],
+['মোট ঋণ',loans.reduce(function(a,l){return a+l.amt},0)],
+['ঋণ বাকি',loans.reduce(function(a,l){return a+(l.due||0)},0)],
+['মোট রিসিভ',tin],['মোট পেমেন্ট',tout],['হাতে ক্যাশ',tin-tout]])}
+var oldAddLoan=addLoan;
+addLoan=function(){var n=$('lMember').value,a=+$('lAmount').value,c=loans.length;oldAddLoan();
+if(loans.length>c){var amt=Math.round(a*(settings.ins||1)/100);
+insurance.push({name:n,amt:amt,iso:today(),date:today(),by:myStaff});save();
+alert('বীমা '+amt+'৳ অটো যোগ হয়েছে')}};
+function delAllInsurance(){if(!confirm('সব বীমা ডিলিট করবেন? মোট '+insurance.length+'টা'))return;
+insurance=[];save();alert('সব বীমা ডিলিট হয়েছে')}
+var insBtn=document.createElement('button');insBtn.className='orange';
+insBtn.innerText='🗑️ সব বীমা ডিলিট';insBtn.onclick=delAllInsurance;
+$('insuranceList').parentNode.insertBefore(insBtn,$('insuranceList'));
+var insLabel=document.createElement('label');insLabel.innerText='বীমা % (ঋণের উপর)';
+var insInput=document.createElement('input');insInput.id='setIns';insInput.type='number';
+insInput.value=settings.ins||1;
+var shareLabel=$('setShare').previousElementSibling;
+shareLabel.parentNode.insertBefore(insLabel,shareLabel);
+shareLabel.parentNode.insertBefore(insInput,shareLabel);
+var oldSaveSettings=saveSettings;
+saveSettings=function(){oldSaveSettings();settings.ins=+$('setIns').value;save()};
+var oldRender=render;
+render=function(){oldRender();if(document.activeElement!==insInput)insInput.value=settings.ins||1};
+renderCash=function(){if(!$('cashList'))return;
+var from=$('cbFrom').value,to=$('cbTo').value,q=($('cbQ').value||'').toLowerCase();
+var all=entries();
+var list=all.filter(function(e){return(!from||e.iso>=from)&&(!to||e.iso<=to)&&e.text.toLowerCase().includes(q)});
+var opening=from?all.filter(function(e){return e.iso<from}).reduce(function(a,e){return a+e.inAmt-e.outAmt},0):0;
+$('cbIn').innerText=list.filter(function(e){return e.iso===today()}).reduce(function(a,e){return a+e.inAmt},0)+'৳';
+$('cbOut').innerText=list.filter(function(e){return e.iso===today()}).reduce(function(a,e){return a+e.outAmt},0)+'৳';
+$('cbCash').innerText=all.reduce(function(a,e){return a+e.inAmt-e.outAmt},0)+'৳';
+$('cbCount').innerText=list.length;
+var dates=[...new Set(list.map(function(e){return e.iso}))];
+var html='',bal=opening,rGrand=opening>0?opening:0,pGrand=0;
+if(opening>0)html+='<table style="font-size:12px"><tr><th colspan="4">Balance b/d (আগের ব্যালান্স)</th></tr><tr><th colspan="2">Dr. রিসিভ</th><th colspan="2">Cr. পেমেন্ট</th></tr><tr><td>Balance b/d</td><td class="in">'+opening+'</td><td></td><td></td></tr></table>';
+dates.forEach(function(d){var day=list.filter(function(e){return e.iso===d});
+var rec=day.filter(function(e){return e.inAmt>0}),pay=day.filter(function(e){return e.outAmt>0});
+var rT=rec.reduce(function(a,e){return a+e.inAmt},0),pT=pay.reduce(function(a,e){return a+e.outAmt},0);
+rGrand+=rT;pGrand+=pT;bal+=rT-pT;
+var n=Math.max(rec.length,pay.length),rows='';
+for(var i=0;i<n;i++){var r=rec[i],p=pay[i];
+rows+='<tr><td>'+(r?r.text:'')+'</td><td class="in">'+(r?r.inAmt:'')+'</td><td>'+(p?p.text:'')+'</td><td class="out">'+(p?p.outAmt:'')+'</td></tr>'}
+html+='<table style="font-size:12px"><tr><th colspan="4">📅 '+d.split('-').reverse().join('/')+'</th></tr><tr><th colspan="2">Dr. রিসিভ</th><th colspan="2">Cr. পেমেন্ট</th></tr>'+rows+'<tr><td><b>মোট রিসিভ</b></td><td><b>'+rT+'</b></td><td><b>মোট পেমেন্ট</b></td><td><b>'+pT+'</b></td></tr><tr><td colspan="4"><b>Balance c/d: '+bal+'৳</b></td></tr></table>'});
+html+='<div class="box"><b>সর্বমোট রিসিভ '+rGrand+'৳ | পেমেন্ট '+pGrand+'৳ | Balance c/d '+(rGrand-pGrand)+'৳</b></div>';
+$('cashList').innerHTML=html||'লেনদেন নাই'};
+renderCash=function(){if(!$('cashList'))return;
+var from=$('cbFrom').value,to=$('cbTo').value,q=($('cbQ').value||'').toLowerCase();
+var all=entries();
+var list=all.filter(function(e){return(!from||e.iso>=from)&&(!to||e.iso<=to)&&e.text.toLowerCase().includes(q)});
+var opening=from?all.filter(function(e){return e.iso<from}).reduce(function(a,e){return a+e.inAmt-e.outAmt},0):0;
+$('cbIn').innerText=list.filter(function(e){return e.iso===today()}).reduce(function(a,e){return a+e.inAmt},0)+'৳';
+$('cbOut').innerText=list.filter(function(e){return e.iso===today()}).reduce(function(a,e){return a+e.outAmt},0)+'৳';
+var cash=all.reduce(function(a,e){return a+e.inAmt-e.outAmt},0);
+$('cbCash').innerText=cash+'৳';$('cbCount').innerText=list.length;
+function m(n){return n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function fd(s){if(!s)return'';var p=s.split('-'),mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return p[2]+'-'+mo[+p[1]-1]+'-'+p[0]}
+var rT=list.reduce(function(a,e){return a+e.inAmt},0),pT=list.reduce(function(a,e){return a+e.outAmt},0);
+var rows='<tr><td></td><td></td><td>Opening Balance</td><td>'+m(opening)+'</td><td>0.00</td><td>0.00</td><td>0.00</td></tr>';
+list.forEach(function(e,i){var p=e.iso.split('-');
+rows+='<tr><td>'+(1101+i)+'-'+p[0]+'</td><td>'+e.text+'</td><td>'+(e.inAmt?'By receiving ':'To ')+e.text+'</td><td>'+m(e.inAmt)+'</td><td>'+m(e.outAmt)+'</td><td>0.00</td><td>0.00</td></tr>'});
+rows+='<tr><td colspan="3"><b>Sum Of Transaction</b></td><td><b>'+m(opening+rT)+'</b></td><td><b>'+m(pT)+'</b></td><td><b>0.00</b></td><td><b>0.00</b></td></tr>';
+rows+='<tr><td colspan="3"><b>Closing Balance</b></td><td><b>'+m(opening+rT-pT)+'</b></td><td></td><td><b>0.00</b></td><td></td></tr>';
+$('cashList').innerHTML='<div style="background:#fff;color:#000;padding:10px;overflow:hidden">'
++'<div style="text-align:center"><b>প্রত্যাশা সমবায় সমিতি</b><br>রাজুরিয়া, জামতলী, বিরল, দিনাজপুর।<br><b>নগদ ও ব্যাংক হিসাব বিবরণী</b><br><b>হাতে নগদ: '+m(cash)+'</b></div>'
++'<div style="text-align:center"><b>Date: '+fd(from||today())+' to '+fd(to||today())+'</b></div>'
++'<table style="font-size:9px;width:100%;table-layout:fixed;word-break:break-word"><tr><th rowspan="2">Voucher No</th><th rowspan="2">Account Name</th><th rowspan="2">Description</th><th colspan="2">Cash</th><th colspan="2">Bank</th></tr>'
++'<tr><th>Receipt</th><th>Payment</th><th>Receipt</th><th>Payment</th></tr>'+rows+'</table>'
++'<table style="font-size:11px;margin-top:30px"><tr><td>Prepared By<br><br>....................<br>Name &amp; Signature</td><td>Checked By<br><br>....................<br>Name &amp; Signature</td><td>Approved By<br><br>....................<br>Name &amp; Signature</td></tr></table></div>'};
+renderCash=function(){if(!$('cashList'))return;
+var from=$('cbFrom').value,to=$('cbTo').value,q=($('cbQ').value||'').toLowerCase();
+var all=entries();
+var list=all.filter(function(e){return(!from||e.iso>=from)&&(!to||e.iso<=to)&&e.text.toLowerCase().includes(q)});
+var opening=from?all.filter(function(e){return e.iso<from}).reduce(function(a,e){return a+e.inAmt-e.outAmt},0):0;
+$('cbIn').innerText=list.filter(function(e){return e.iso===today()}).reduce(function(a,e){return a+e.inAmt},0)+'৳';
+$('cbOut').innerText=list.filter(function(e){return e.iso===today()}).reduce(function(a,e){return a+e.outAmt},0)+'৳';
+var cash=all.reduce(function(a,e){return a+e.inAmt-e.outAmt},0);
+$('cbCash').innerText=cash+'৳';$('cbCount').innerText=list.length;
+function m(n){return n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function fd(s){if(!s)return'';var p=s.split('-'),mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return p[2]+'-'+mo[+p[1]-1]+'-'+p[0]}
+var groups={};
+list.forEach(function(e){var name=e.text.includes('মৌসুমী')?'মৌসুমী বিতরণ':e.text.includes('দৈনিক')?'দৈনিক বিতরণ':e.text.includes('মাসিক')?'মাসিক বিতরণ':e.text.split('-')[0].split(':')[0].trim();
+var k=name+'|'+(e.inAmt?'in':'out');
+if(!groups[k])groups[k]={name:name,inAmt:0,outAmt:0,iso:e.iso};
+groups[k].inAmt+=e.inAmt;groups[k].outAmt+=e.outAmt});
+var glist=Object.values(groups);
+var rT=list.reduce(function(a,e){return a+e.inAmt},0),pT=list.reduce(function(a,e){return a+e.outAmt},0);
+var rows='<tr><td></td><td></td><td>Opening Balance</td><td>'+m(opening)+'</td><td>0.00</td><td>0.00</td><td>0.00</td></tr>';
+glist.forEach(function(e,i){var p=e.iso.split('-');
+rows+='<tr><td>'+(1101+i)+'-'+p[0]+'</td><td>'+e.name+'</td><td>'+(e.inAmt?'By receiving ':'To ')+e.name+'</td><td>'+m(e.inAmt)+'</td><td>'+m(e.outAmt)+'</td><td>0.00</td><td>0.00</td></tr>'});
+rows+='<tr><td colspan="3"><b>Sum Of Transaction</b></td><td><b>'+m(opening+rT)+'</b></td><td><b>'+m(pT)+'</b></td><td><b>0.00</b></td><td><b>0.00</b></td></tr>';
+rows+='<tr><td colspan="3"><b>Closing Balance</b></td><td><b>'+m(opening+rT-pT)+'</b></td><td></td><td><b>0.00</b></td><td></td></tr>';
+$('cashList').innerHTML='<div style="background:#fff;color:#000;padding:10px;overflow:hidden">'
++'<div style="text-align:center"><b>প্রত্যাশা সমবায় সমিতি</b><br>রাজুরিয়া, জামতলী, বিরল, দিনাজপুর।<br><b>নগদ ও ব্যাংক হিসাব বিবরণী</b><br><b>হাতে নগদ: '+m(cash)+'</b></div>'
++'<div style="text-align:center"><b>Date: '+fd(from||today())+' to '+fd(to||today())+'</b></div>'
++'<table style="font-size:9px;width:100%;table-layout:fixed;word-break:break-word"><tr><th rowspan="2">Voucher No</th><th rowspan="2">Account Name</th><th rowspan="2">Description</th><th colspan="2">Cash</th><th colspan="2">Bank</th></tr>'
++'<tr><th>Receipt</th><th>Payment</th><th>Receipt</th><th>Payment</th></tr>'+rows+'</table>'
++'<table style="font-size:11px;margin-top:30px"><tr><td>Prepared By<br><br>....................<br>Name &amp; Signature</td><td>Checked By<br><br>....................<br>Name &amp; Signature</td><td>Approved By<br><br>....................<br>Name &amp; Signature</td></tr></table></div>'};
+var ps=document.createElement('style');
+ps.innerHTML='@media print{body *{visibility:hidden}#cashList,#cashList *{visibility:visible}#cashList{position:absolute;top:0;left:0;width:100%}}';
+document.head.appendChild(ps);
+var pb=document.createElement('div');
+pb.innerHTML='<button onclick="window.print()">🖨️ Print</button> <button onclick="dlCash()">⬇️ Download</button>';
+$('cashList').parentNode.insertBefore(pb,$('cashList'));
+dlCash=function(){var b=new Blob(['<html><head><meta charset="utf-8"><style>table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:4px}</style></head><body>'+$('cashList').innerHTML+'</body></html>'],{type:'text/html'});
+var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='cashbook.html';a.click()};$('nav').style.overflowX='auto';
+$('nav').style.justifyContent='flex-start';
+document.querySelectorAll('#nav button').forEach(function(b){b.style.flex='0 0 auto'});var s=document.createElement('style');s.textContent='table{white-space:nowrap}';document.head.appendChild(s);var s2=document.createElement('style');s2.textContent='table{white-space:nowrap!important;width:auto!important;min-width:100%;table-layout:auto!important}body{overflow-x:auto}';document.head.appendChild(s2);  var s3=document.createElement('style');s3.textContent='td,th{font-size:11px!important;padding:5px 3px!important}table{width:100%!important}';document.head.appendChild(s3);var s5=document.createElement('style');s5.textContent='table{display:table!important;transform:scale(.75);transform-origin:top left;width:133%!important;max-width:none!important}';document.head.appendChild(s5);show('home');show('home');var s6=document.createElement('style');s6.textContent='table{transform:scale(.62)!important;transform-origin:top left!important;width:161%!important}td,th{font-size:12px!important;padding:6px 4px!important}';document.head.appendChild(s6);show('home');show('home');var s7=document.createElement('style');s7.textContent='table{transform:scale(.5)!important;width:200%!important}';document.head.appendChild(s7);show('home');
+</script></body></html>
