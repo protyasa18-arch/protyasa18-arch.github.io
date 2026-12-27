@@ -631,4 +631,15 @@ if(settings.day&&settings.day.closed&&!window._dayBypass){
 alert('🔴 ডে ক্লোজ করা আছে। ম্যানেজার ডে ওপেন না করলে এন্ট্রি হবে না।');
 location.reload();return;}
 _oldSave();};
-></scripthttps://protyasa18-arch.github.io/</body></html>
+</script>
+<script>
+setInterval(function(){
+var r=document.getElementById('zReport');
+var h=document.getElementById('tab-home');
+var d=document.getElementById('dayBox');
+if(r&&h&&h.children[1]!==r){
+if(d)h.insertBefore(r,d.nextSibling);
+else h.insertBefore(r,h.firstChild);}
+},700);
+</script>
+</body></html>
