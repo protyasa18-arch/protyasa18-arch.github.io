@@ -590,4 +590,45 @@ dlCash=function(){var b=new Blob(['<html><head><meta charset="utf-8"><style>tabl
 var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='cashbook.html';a.click()};$('nav').style.overflowX='auto';
 $('nav').style.justifyContent='flex-start';
 document.querySelectorAll('#nav button').forEach(function(b){b.style.flex='0 0 auto'});var s=document.createElement('style');s.textContent='table{white-space:nowrap}';document.head.appendChild(s);var s2=document.createElement('style');s2.textContent='table{white-space:nowrap!important;width:auto!important;min-width:100%;table-layout:auto!important}body{overflow-x:auto}';document.head.appendChild(s2);  var s3=document.createElement('style');s3.textContent='td,th{font-size:11px!important;padding:5px 3px!important}table{width:100%!important}';document.head.appendChild(s3);var s5=document.createElement('style');s5.textContent='table{display:table!important;transform:scale(.75);transform-origin:top left;width:133%!important;max-width:none!important}';document.head.appendChild(s5);show('home');show('home');var s6=document.createElement('style');s6.textContent='table{transform:scale(.62)!important;transform-origin:top left!important;width:161%!important}td,th{font-size:12px!important;padding:6px 4px!important}';document.head.appendChild(s6);show('home');show('home');var s7=document.createElement('style');s7.textContent='table{transform:scale(.5)!important;width:200%!important}';document.head.appendChild(s7);show('home');
+</script><script>
+setInterval(function(){
+try{
+var mgr=(myStaff==='ম্যানেজার');
+var d=settings.day||null;
+var box=document.getElementById('dayBox');
+if(!box){box=document.createElement('div');box.id='dayBox';box.className='card';
+var h=document.getElementById('tab-home');if(h)h.insertBefore(box,h.firstChild);}
+var cash=entries().reduce(function(a,e){return a+e.inAmt-e.outAmt},0);
+var html='<h3>📅 ডে ক্লোজ / ওপেন</h3>';
+if(!d)html+='<p>আজকের দিন এখনো ওপেন করা হয়নি।</p>';
+else if(d.closed)html+='<p>🔴 <b>'+d.date+'</b> ডে ক্লোজ করা আছে।<br>ক্লোজিং ব্যালেন্স: <b>'+d.closing+'৳</b></p>';
+else html+='<p>🟢 <b>'+d.date+'</b> ডে ওপেন আছে।<br>ওপেনিং ব্যালেন্স: <b>'+(d.opening||0)+'৳</b><br>এখন হাতে ক্যাশ: <b>'+cash+'৳</b></p>';
+if(mgr){
+if(!d||d.closed)html+='<button onclick="dayOpen()">🟢 নতুন ডে ওপেন করুন</button>';
+else html+='<button class="orange" onclick="dayClose()">🔴 ডে ক্লোজ করুন</button>';
+}else if(d&&d.closed)html+='<p>ম্যানেজার ডে ওপেন না করলে এন্ট্রি হবে না।</p>';
+if(box.innerHTML!==html)box.innerHTML=html;
+}catch(e){}
+},700);
+function dayClose(){
+if(myStaff!=='ম্যানেজার')return alert('শুধু ম্যানেজার পারবে');
+var cash=entries().reduce(function(a,e){return a+e.inAmt-e.outAmt},0);
+if(!confirm('আজকের হিসাব ক্লোজ করবেন?\nক্লোজিং ব্যালেন্স: '+cash+'৳\nক্লোজের পর আর এন্ট্রি হবে না।'))return;
+settings.day={date:today(),closed:1,opening:(settings.day&&settings.day.opening)||0,closing:cash,by:myStaff};
+window._dayBypass=1;save();window._dayBypass=0;
+alert('ডে ক্লোজ হয়েছে। ক্লোজিং ব্যালেন্স '+cash+'৳');}
+function dayOpen(){
+if(myStaff!=='ম্যানেজার')return alert('শুধু ম্যানেজার পারবে');
+var prev=settings.day;
+var opening=prev&&prev.closed?prev.closing:entries().reduce(function(a,e){return a+e.inAmt-e.outAmt},0);
+if(!confirm('নতুন ডে ওপেন করবেন?\nওপেনিং ব্যালেন্স: '+opening+'৳'))return;
+settings.day={date:today(),closed:0,opening:opening,by:myStaff};
+window._dayBypass=1;save();window._dayBypass=0;
+alert('ডে ওপেন হয়েছে। ওপেনিং ব্যালেন্স '+opening+'৳');}
+var _oldSave=save;
+save=function(){
+if(settings.day&&settings.day.closed&&!window._dayBypass){
+alert('🔴 ডে ক্লোজ করা আছে। ম্যানেজার ডে ওপেন না করলে এন্ট্রি হবে না।');
+location.reload();return;}
+_oldSave();};
 </script></body></html>
