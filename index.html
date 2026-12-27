@@ -1,7 +1,24 @@
 <!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>প্রত্যাশা সমবায় সমিতি</title>
-<script>localStorage.setItem('logo','IMG-20261222-WA0005.jpg')</script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script>localStorage.setItem('logo','IMG-20261222-WA0005.jpg')</script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script>
+setInterval(function(){try{
+var map={'Durjoy':['দৈনিক','সাপ্তাহিক'],'দুর্জয়':['দৈনিক','সাপ্তাহিক'],'Bidyanon':['মৌসুমী'],'বিদ্যা':['মৌসুমী'],'Doyal':['মাসিক'],'দয়াল':['মাসিক']};
+var types=map[myStaff]||['দৈনিক','সাপ্তাহিক','মাসিক','মৌসুমী'];
+var html='<h3>📊 ধরন অনুযায়ী রিপোর্ট</h3><table style="width:100%"><tr><th>ধরন</th><th>সদস্য</th><th>ঋণ</th><th>সঞ্চয়</th></tr>';
+types.forEach(function(t){
+var ls=loans.filter(function(l){return (l.type||'').indexOf(t)>-1});
+var ids={};ls.forEach(function(l){ids[l.mid||l.name]=1});
+var loan=ls.reduce(function(a,l){return a+(+l.amt||0)},0);
+var sav=0;Object.keys(ids).forEach(function(id){var m=members.find(function(x){return x.id==id||x.name==id});if(m)sav+=(+m.savings||0)});
+html+='<tr><td><b>'+t+'</b></td><td>'+Object.keys(ids).length+' জন</td><td>'+loan+' ৳</td><td>'+sav+' ৳</td></tr>';
+});
+html+='</table>';
+var box=document.getElementById('typeReport');
+if(!box){box=document.createElement('section');box.id='typeReport';var c=document.getElementById('tMember');if(!c)return;var cards=c.closest('.cards')||c.parentNode;cards.parentNode.insertBefore(box,cards.nextSibling);}
+if(box.innerHTML!=html)box.innerHTML=html;
+}catch(e){}},1000);
+</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <style>
 *{box-sizing:border-box;font-family:sans-serif}
