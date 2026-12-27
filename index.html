@@ -5,6 +5,41 @@ setInterval(function(){
 try{
 if(typeof members==='undefined'||!members.length)return;
 var zOld=document.getElementById('typeReport');if(zOld)zOld.style.display='none';
+var zAlias={'দুর্জয়':'Durjoy','দৈনিক':'Durjoy','বিদ্যানন':'Bidyanon','বিদ্যা':'Bidyanon','দয়াল':'Doyal'};
+var zMap={};
+loans.forEach(function(l){var t=typeName(l.type),p=t.split(' '),n=p[p.length-1];var o=(l.by&&l.by!=='ম্যানেজার')?l.by:(zAlias[n]||zAlias[t]||n);if(l.name&&o)zMap[l.name]=o});
+savings.forEach(function(s){if(s.name&&s.by&&s.by!=='ম্যানেজার'&&!zMap[s.name])zMap[s.name]=s.by});
+var zOwn=function(r){return (r.by&&r.by!=='ম্যানেজার')?r.by:(zMap[r.name]||'')};
+var zStaffs=[];
+staff.forEach(function(s){if(s.name&&zStaffs.indexOf(s.name)<0)zStaffs.push(s.name)});
+Object.keys(zMap).forEach(function(k){if(zStaffs.indexOf(zMap[k])<0&&zMap[k]!=='ম্যানেজার')zStaffs.push(zMap[k])});
+var zMgr=(!myStaff||myStaff==='ম্যানেজার');
+var zShow=zMgr?zStaffs:[myStaff];
+var zSum=function(a,f){var n={},t=0;a.forEach(function(r){if(f(r)){t+=+(r.amt||0);if(r.name)n[r.name]=1}});return[Object.keys(n).length,t]};
+var zHtml='<h3>📊 কর্মী অনুযায়ী রিপোর্ট</h3>';
+zShow.forEach(function(st){
+zHtml+='<h4>কর্মী: '+st+'</h4><table><tr><th>ধরন</th><th>সদস্য</th><th>টাকা</th></tr>';
+['দৈনিক','সাপ্তাহিক','মাসিক','মৌসুমী'].forEach(function(tp){
+var n={},t=0;loans.forEach(function(l){if(zOwn(l)===st&&typeName(l.type).indexOf(tp)===0){t+=+(l.due||0);if(l.name)n[l.name]=1}});
+zHtml+='<tr><td>'+tp+' ঋণ (বাকি)</td><td>'+Object.keys(n).length+' জন</td><td>৳'+t.toLocaleString()+'</td></tr>'});
+[['সঞ্চয়',savings],['শেয়ার',shares],['FDR',fdr]].forEach(function(c){
+var r=zSum(c[1],function(x){return zOwn(x)===st});
+zHtml+='<tr><td>'+c[0]+'</td><td>'+r[0]+' জন</td><td>৳'+r[1].toLocaleString()+'</td></tr>'});
+var dn={},dt=0;dps.forEach(function(d){if(zOwn(d)===st){if(d.name)dn[d.name]=1;dt+=d.deposits?d.deposits.reduce(function(a,x){return a+(+x.amt||0)},0):(+d.amt||0)}});
+zHtml+='<tr><td>DPS</td><td>'+Object.keys(dn).length+' জন</td><td>৳'+dt.toLocaleString()+'</td></tr></table>'});
+var zBox=document.getElementById('zReport');
+if(!zBox){zBox=document.createElement('div');zBox.id='zReport';zBox.className='card';var zHome=document.getElementById('tab-home');if(zHome)zHome.appendChild(zBox)}
+if(zBox.innerHTML!==zHtml)zBox.innerHTML=zHtml;
+if(!zMgr){var zMine={};Object.keys(zMap).forEach(function(k){if(zMap[k]===myStaff)zMine[k]=1});
+var zList=document.getElementById('memberList');
+if(zList){for(var i=0;i<zList.children.length;i++){var zEl=zList.children[i],zB=zEl.querySelector('b'),zNm=zB?zB.textContent.trim():'';zEl.style.display=zMine[zNm]?'':'none'}}}
+}catch(e){}
+},800);
+</script><script>
+setInterval(function(){
+try{
+if(typeof members==='undefined'||!members.length)return;
+var zOld=document.getElementById('typeReport');if(zOld)zOld.style.display='none';
 var zMap={};
 loans.forEach(function(l){var t=typeName(l.type),p=t.split(' '),n=p[p.length-1];var o=l.by||n;if(l.name&&o)zMap[l.name]=o});
 savings.forEach(function(s){if(s.name&&s.by)zMap[s.name]=s.by});
