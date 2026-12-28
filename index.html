@@ -687,4 +687,13 @@ var home=document.getElementById('tab-home');if(home)home.appendChild(box)}
 if(box.innerHTML!==html)box.innerHTML=html;
 }catch(e){}
 },500);
+</script>
+<script>
+setInterval(function(){
+var box=document.getElementById('zReportFix');
+var due=document.getElementById('dueList');
+if(!box||!due)return;
+var head=due.previousElementSibling;
+if(head&&box.nextElementSibling!==head)due.parentNode.insertBefore(box,head);
+},600);
 </script></body></html>
