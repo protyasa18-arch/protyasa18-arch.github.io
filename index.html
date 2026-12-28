@@ -631,42 +631,15 @@ if(box&&box.innerHTML!==html)box.innerHTML=html;
 },900);
 </script>
 <script>
-var zLast='';
 setInterval(function(){
-try{
-if(!window.DB||!DB.members)return;
-if(!document.getElementById('zHide')){var s=document.createElement('style');s.id='zHide';s.textContent='#zReport{display:none!important}#zReportFix{animation:none!important;transition:none!important}';document.head.appendChild(s);}
-var old=document.getElementById('zReport');
-if(old)old.remove();
-var tr=DB.transactions||[];
-var owner=tr.filter(function(t){return t.type==='owner_deposit'}).reduce(function(s,t){return s+Number(t.amount||0)},0);
-if(!owner)return;
-if(typeof mOwner!=='undefined'&&mOwner&&mOwner.textContent!==fmt(owner))mOwner.textContent=fmt(owner);
-var loans=DB.loans||[];
-var staffs=['বিদ্যানন','বিদ্যনন','রাজু','শাওন','সুমন'];
-var show=DB.members.filter(function(m){return staffs.indexOf(m.name)>=0});
-var html='<h3>কর্মী ভিত্তিক রিপোর্ট</h3>';
-show.forEach(function(m){
-html+='<b>'+m.name+'</b><br>';
-[['share','শেয়ার'],['savings','সঞ্চয়'],['dps','DPS']].forEach(function(x){
-var n=tr.filter(function(t){return t.memberId===m.id&&t.type===x[0]}).reduce(function(s,t){return s+Number(t.amount||0)},0);
-html+=x[1]+': '+fmt(n)+'<br>';});
-var sn=loans.filter(function(l){return l.memberId===m.id&&l.type==='staff'}).reduce(function(s,l){return s+Number(l.amount||0)},0);
-var members=DB.members.filter(function(x){return x.staffId===m.id});
-html+='স্টাফ লোন: '+fmt(sn)+'<br>সদস্য: '+members.length+' জন<br>';
-[['share','শেয়ার'],['savings','সঞ্চয়']].forEach(function(x){
-var n=tr.filter(function(t){return t.type===x[0]&&members.some(function(y){return y.id===t.memberId})}).reduce(function(s,t){return s+Number(t.amount||0)},0);
-html+='সদস্য '+x[1]+': '+fmt(n)+'<br>';});
-var dn=tr.filter(function(t){return t.type==='dps'&&members.some(function(y){return y.id===t.memberId})}).reduce(function(s,t){return s+Number(t.amount||0)},0);
-html+='সদস্য DPS: '+fmt(dn)+'<hr>';});
-var box=document.getElementById('zReportFix');
-var due=document.getElementById('dueList');
-if(!box||!due||box.nextElementSibling!==due.previousElementSibling){
-if(!box){box=document.createElement('div');box.id='zReportFix';box.style.cssText='background:#fff;border-radius:12px;padding:12px;margin:10px 0';}
-if(due)due.parentNode.insertBefore(box,due.previousElementSibling);
-zLast='';
-}
-if(zLast!==html){box.innerHTML=html;zLast=html;}
-}catch(e){}
-},1500);
+var box=document.getElementById('zReport');
+if(!box||!box.innerHTML)return;
+if(document.getElementById('zFrozen'))return;
+var s=document.createElement('style');
+s.textContent='#zReport{display:none!important}';
+document.head.appendChild(s);
+var copy=box.cloneNode(true);
+copy.id='zFrozen';
+box.parentNode.insertBefore(copy,box);
+},1000);
 </script></body></html>
