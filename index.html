@@ -915,4 +915,130 @@ setInterval(run,600);run();
 })();
 </script><style>
 #finalReport input,#report input,#zReport input{display:none!important}
-</style></body></html>
+</style><style>
+#finalReport input,#report input,#zReport input,#typeReport input{display:none!important}
+</style>
+<script>
+(function(){
+var st=document.createElement('style');
+st.textContent='#zReport,#typeReport,#zFrozen{display:none!important}';
+document.head.appendChild(st);
+function norm(n){n=String(n||'').trim();var l=n.toLowerCase();
+if(l.indexOf('durjoy')>-1||n.indexOf('দুর্জয়')>-1)return 'Durjoy';
+if(l.indexOf('bidya')>-1||n.indexOf('বিদ্যা')>-1||n.indexOf('মৌসুমী')>-1)return 'Bidyanon';
+if(l.indexOf('doyal')>-1||n.indexOf('দয়াল')>-1||n.indexOf('মাসিক')>-1)return 'Doyal';
+return n}
+function ownerOfType(t){t=typeName(t||'');
+if(t.indexOf('মৌসুমী')>-1)return 'Bidyanon';
+if(t.indexOf('মাসিক')>-1)return 'Doyal';
+return 'Durjoy'}
+function ownerMap(){var m={};
+loans.forEach(function(l){if(l.name&&!m[l.name])m[l.name]=ownerOfType(l.type)});
+[savings,shares,fdr,dps,insurance].forEach(function(a){
+a.forEach(function(x){if(x.name&&x.by&&x.by!=='ম্যানেজার'&&!m[x.name])m[x.name]=norm(x.by)})});
+return m}
+var typesOf={'Durjoy':['দৈনিক','সাপ্তাহিক'],'Bidyanon':['মৌসুমী'],'Doyal':['মাসিক'],'অন্যান্য':['দৈনিক','সাপ্তাহিক','মাসিক','মৌসুমী']};
+function report(mOwner,me){
+var show=(me==='ম্যানেজার')?['Durjoy','Bidyanon','Doyal','অন্যান্য']:[me];
+var html='<h3>📊 '+(me==='ম্যানেজার'?'কর্মী অনুযায়ী রিপোর্ট':'আমার রিপোর্ট')+'</h3>';
+show.forEach(function(sn){
+var own=function(n){return (mOwner[n]||'অন্যান্য')===sn};
+var rows='';
+(typesOf[sn]||[]).forEach(function(tp){var n={},t=0;
+loans.forEach(function(l){if(own(l.name)&&typeName(l.type).indexOf(tp)===0){t+=+(l.due||0);n[l.name]=1}});
+rows+='<tr><td>'+tp+' ঋণ (বাকি)</td><td>'+Object.keys(n).length+' জন</td><td>৳'+t.toLocaleString()+'</td></tr>'});
+var n1={},s1=0;
+members.forEach(function(m){if(own(m.name)&&(m.savings||0)>0){n1[m.name]=1;s1+=+m.savings}});
+rows+='<tr><td>সঞ্চয়</td><td>'+Object.keys(n1).length+' জন</td><td>৳'+s1.toLocaleString()+'</td></tr>';
+[['শেয়ার',shares],['FDR',fdr.filter(function(f){return !f.closed})]].forEach(function(c){
+var n={},t=0;c[1].forEach(function(x){if(own(x.name)){t+=+(x.amt||0);n[x.name]=1}});
+rows+='<tr><td>'+c[0]+'</td><td>'+Object.keys(n).length+' জন</td><td>৳'+t.toLocaleString()+'</td></tr>'});
+var dn={},dt=0;
+dps.forEach(function(d){if(own(d.name)&&!d.closed){dn[d.name]=1;dt+=(d.deposits||[]).reduce(function(a,x){return a+(+x.amt||0)},0)}});
+rows+='<tr><td>DPS</td><td>'+Object.keys(dn).length+' জন</td><td>৳'+dt.toLocaleString()+'</td></tr>';
+if(sn==='অন্যান্য'&&!/[1-9]/.test(rows.replace(/<[^>]+>/g,'')))return;
+html+='<h4>কর্মী: '+sn+'</h4><table><tr><th>ধরন</th><th>সদস্য</th><th>টাকা</th></tr>'+rows+'</table>'});
+var box=document.getElementById('finalReport');
+if(!box){box=document.createElement('div');box.id='finalReport';box.className='card';
+var home=document.getElementById('tab-home');if(!home)return;
+var day=document.getElementById('dayBox');
+if(day&&day.parentNode===home)home.insertBefore(box,day.nextSibling);else home.appendChild(box)}
+if(box.innerHTML!==html)box.innerHTML=html;
+}
+function dashboard(mOwner,me){
+if(me==='ম্যানেজার')return;
+var own=function(n){return mOwner[n]===me};
+var mm=members.filter(function(m){return own(m.name)});
+var ml=loans.filter(function(l){return own(l.name)});
+function set(id,v){var e=document.getElementById(id);if(e&&e.innerText!==v)e.innerText=v}
+set('tMember',String(mm.length));
+set('tSavings',mm.reduce(function(a,m){return a+(m.savings||0)},0)+'৳');
+set('tShare',shares.filter(function(s){return own(s.name)}).reduce(function(a,s){return a+s.amt},0)+'৳');
+set('tLoan',ml.reduce(function(a,l){return a+l.amt},0)+'৳');
+set('tCollect',ml.reduce(function(a,l){return a+paidOf(l)},0)+'৳');
+set('tDue',ml.reduce(function(a,l){return a+(l.due||0)},0)+'৳');
+set('tToday',hist.filter(function(h){return h.iso===today()&&norm(h.by)===me}).reduce(function(a,h){return a+h.amt},0)+'৳');
+set('tDps',dps.filter(function(d){return own(d.name)&&!d.closed}).reduce(function(a,d){return a+dpsPaid(d)},0)+'৳');
+set('tFdr',fdr.filter(function(f){return own(f.name)&&!f.closed}).reduce(function(a,f){return a+f.amt},0)+'৳');
+set('tIns',insurance.filter(function(i){return own(i.name)}).reduce(function(a,i){return a+i.amt},0)+'৳');
+set('tCash',entries().filter(function(e){return norm(e.by)===me}).reduce(function(a,e){return a+e.inAmt-e.outAmt},0)+'৳');
+set('tBank','0৳');
+var html=ml.filter(function(l){return l.due>0&&l.dueDate<today()})
+.map(function(l){return '<div class="box">🔴 '+l.name+' | বাকি '+l.due+'৳ | শেষ '+l.dueDate+'</div>'}).join('')||'বকেয়া নাই';
+var dl=document.getElementById('dueList');
+if(dl&&dl.innerHTML!==html)dl.innerHTML=html;
+}
+var orig=document.getElementById('memberList'),clone=null,lastClone='';
+if(orig){clone=document.createElement('div');clone.id='memberClone';
+orig.parentNode.insertBefore(clone,orig.nextSibling);orig.style.display='none'}
+function memberClone(mOwner,me){
+if(!orig||!clone)return;
+var html='';
+Array.prototype.forEach.call(orig.children,function(el){
+var b=el.querySelector('b');if(!b)return;
+if(me==='ম্যানেজার'||mOwner[b.textContent.trim()]===me)html+=el.outerHTML});
+if(html!==lastClone){lastClone=html;clone.innerHTML=html||'সদস্য নাই'}
+}
+function dueSearch(){
+var dl=document.getElementById('dueList');
+if(!dl||document.getElementById('dueSearch'))return;
+var inp=document.createElement('input');
+inp.id='dueSearch';inp.type='text';inp.placeholder='🔍 বকেয়া সদস্যের নাম খুঁজুন';
+dl.parentNode.insertBefore(inp,dl);
+var apply=function(){var q=inp.value.trim().toLowerCase();
+Array.prototype.forEach.call(dl.children,function(el){
+el.style.display=el.textContent.toLowerCase().includes(q)?'':'none'})};
+inp.addEventListener('input',apply);
+setInterval(function(){if(inp.value)apply()},700);
+}
+function search(){
+['sMember','shMember','iMember','dMember','fMember','lMember','cLoan','ledgerPerson'].forEach(function(id){
+var s=document.getElementById(id);if(!s||s.dataset.fs2)return;s.dataset.fs2=1;
+if(s.dataset.fs)return;
+var inp=document.createElement('input');inp.type='text';inp.placeholder='🔍 নাম / মোবাইল লিখে খুঁজুন';
+s.parentNode.insertBefore(inp,s);
+var filt=function(){var q=inp.value.trim().toLowerCase(),f=-1;
+for(var i=0;i<s.options.length;i++){var m=s.options[i].text.toLowerCase().includes(q);
+s.options[i].hidden=!m;if(m&&f<0)f=i}return f};
+inp.addEventListener('input',function(){var f=filt();
+if(f>=0){s.selectedIndex=f;s.dispatchEvent(new Event('change'))}});
+setInterval(function(){if(inp.value)filt()},900)});
+['savingsList','shareList','shareHist','insuranceList','dpsList','fdrList','loanList','historyList','staffList'].forEach(function(id){
+var c=document.getElementById(id);if(!c||c.dataset.fs2)return;c.dataset.fs2=1;
+if(c.dataset.fs)return;
+var inp=document.createElement('input');inp.type='text';inp.placeholder='🔍 এই তালিকায় খুঁজুন';
+c.parentNode.insertBefore(inp,c);
+var apply=function(){var q=inp.value.trim().toLowerCase();
+Array.prototype.forEach.call(c.children,function(el){
+el.style.display=el.textContent.toLowerCase().includes(q)?'':'none'})};
+inp.addEventListener('input',apply);
+setInterval(function(){if(inp.value)apply()},900)});
+}
+function run(){try{
+if(typeof members==='undefined'||!members.length)return;
+var me=norm(myStaff||'ম্যানেজার'),mOwner=ownerMap();
+report(mOwner,me);dashboard(mOwner,me);memberClone(mOwner,me);dueSearch();search();
+}catch(e){}}
+setInterval(run,600);run();
+})();
+</script></body></html>
