@@ -650,6 +650,28 @@ html+='<h4>কর্মী: '+st+'</h4><table><tr><th>ধরন</th><th>সদ�
 var n={},t=0;
 loans.forEach(function(l){if(ownerOfType(l.type)===st&&typeName(l.type).indexOf(tp)===0){t+=+(l.due||0);if(l.name)n[l.name]=1}});
 html+='<tr><td>'+tp+' ঋণ (বাকি)</td><td>'+Object.keys(n).length+' জন</td><td>৳'+t.toLocaleString()+'</td></tr>'});
+<script>
+for(var i=1;i<10000;i++)clearInterval(i);
+setInterval(function(){
+try{
+if(typeof members==='undefined'||!members.length)return;
+var old=document.getElementById('zReport');if(old)old.style.display='none';
+var tr=document.getElementById('typeReport');if(tr)tr.style.display='none';
+var ownerOfType=function(t){t=typeName(t||'');
+if(t.indexOf('মৌসুমী')>-1)return 'Bidyanon';
+if(t.indexOf('মাসিক')>-1)return 'Doyal';
+return 'Durjoy'};
+var mOwner={};
+loans.forEach(function(l){if(l.name&&!mOwner[l.name])mOwner[l.name]=ownerOfType(l.type)});
+var staffs=['Durjoy','Bidyanon','Doyal'];
+var show=(!myStaff||myStaff==='ম্যানেজার')?staffs:[myStaff];
+var html='<h3>📊 কর্মী অনুযায়ী রিপোর্ট</h3>';
+show.forEach(function(st){
+html+='<h4>কর্মী: '+st+'</h4><table><tr><th>ধরন</th><th>সদস্য</th><th>টাকা</th></tr>';
+['দৈনিক','সাপ্তাহিক','মাসিক','মৌসুমী'].forEach(function(tp){
+var n={},t=0;
+loans.forEach(function(l){if(ownerOfType(l.type)===st&&typeName(l.type).indexOf(tp)===0){t+=+(l.due||0);if(l.name)n[l.name]=1}});
+html+='<tr><td>'+tp+' ঋণ (বাকি)</td><td>'+Object.keys(n).length+' জন</td><td>৳'+t.toLocaleString()+'</td></tr>'});
 var sn={},sv=0;
 members.forEach(function(m){if(mOwner[m.name]===st&&(m.savings||0)>0){sn[m.name]=1;sv+=+(m.savings||0)}});
 html+='<tr><td>সঞ্চয়</td><td>'+Object.keys(sn).length+' জন</td><td>৳'+sv.toLocaleString()+'</td></tr>';
