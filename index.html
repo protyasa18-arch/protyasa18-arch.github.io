@@ -17,9 +17,13 @@ button.orange{background:#ea580c}
 .stat{background:#dcfce7;padding:12px;border-radius:12px;text-align:center}
 .stat span{display:block;font-size:14px}.stat b{font-size:20px;color:#14532d}
 .box{background:#f0fdf4;border:1px solid #bbf7d0;padding:10px;border-radius:10px;margin:6px 0}
-table{border-collapse:collapse;margin:8px 0;white-space:nowrap;transform:scale(.5);transform-origin:top left;width:200%}
+table{border-collapse:collapse;margin:8px 0;width:100%}
 th,td{border:1px solid #ccc;padding:6px 4px;text-align:left;font-size:12px}
 th{background:#14532d;color:#fff}
+#cashList{overflow-x:auto}
+#cashList table{min-width:640px;table-layout:fixed}
+#cashList td,#cashList th{font-size:11px;padding:6px 4px;word-break:normal}
+#cashList td:nth-child(4),#cashList td:nth-child(5),#cashList td:nth-child(6),#cashList td:nth-child(7){white-space:nowrap}
 .in{color:#16a34a;font-weight:bold}.out{color:#dc2626;font-weight:bold}
 #finalReport2 .rrow{display:grid;grid-template-columns:1fr 70px 95px;align-items:center;padding:6px 4px;border-bottom:1px solid #ddd}
 #finalReport2 .rhead{font-weight:bold;background:#14532d;color:#fff}
@@ -131,11 +135,7 @@ nav button.active{background:#16a34a}
 <button class="small orange" onclick="cbAll()">সব</button>
 <button class="small" onclick="window.print()">🖨️ Print</button>
 <button class="small" onclick="dlCash()">⬇️ Download</button>
-<div id="cashList" style="margin-top:10px"></div></div>
-<div class="card"><h3>💸 খরচ</h3><input id="eTitle" placeholder="খরচের নাম">
-<input id="eAmount" type="number" placeholder="টাকা">
-<button class="orange" onclick="addExpense()">খরচ যোগ করুন</button>
-<div id="expenseList"></div></div></div>
+<div id="cashList" style="margin-top:10px"></div></div></div>
 <div id="tab-staff" class="hidden"><div class="card"><h3>👨‍💼 কর্মী যোগ</h3>
 <input id="stName" placeholder="নাম"><input id="stPhone" placeholder="মোবাইল">
 <select id="stRole"><option>মাঠকর্মী</option><option>হিসাবরক্ষক</option><option>ম্যানেজার</option></select>
@@ -168,7 +168,11 @@ nav button.active{background:#16a34a}
 <button class="small" onclick="showStaffReport()">স্টাফ অনুযায়ী</button>
 <button class="small orange" onclick="showCompile()">কম্পাইল</button>
 <button onclick="window.print()">🖨️ প্রিন্ট / PDF</button>
-<div id="report"></div></div></div>
+<div id="report"></div></div>
+<div class="card"><h3>💸 খরচ</h3><input id="eTitle" placeholder="খরচের নাম">
+<input id="eAmount" type="number" placeholder="টাকা">
+<button class="orange" onclick="addExpense()">খরচ যোগ করুন</button>
+<div id="expenseList"></div></div></div>
 <nav id="nav"></nav><script>
 var members=[],loans=[],hist=[],savings=[],shares=[],expenses=[],staff=[],salaries=[],dps=[],fdr=[],payouts=[],insurance=[];
 var settings={share:20,fdr:12,dps1:6,dps2:10,daily:14,weekly:20,monthly:20,openCash:0,openBank:0,ins:1},myStaff='ম্যানেজার',myRole='ম্যানেজার',ref=null;
@@ -397,12 +401,12 @@ glist.forEach(function(e,i){var p=e.iso.split('-');
 rows+='<tr><td>'+(1101+i)+'-'+p[0]+'</td><td>'+e.name+'</td><td>'+(e.inAmt?'By receiving ':'To ')+e.name+'</td><td>'+m(e.inAmt)+'</td><td>'+m(e.outAmt)+'</td><td>0.00</td><td>0.00</td></tr>'});
 rows+='<tr><td colspan="3"><b>Sum Of Transaction</b></td><td><b>'+m(opening+rT)+'</b></td><td><b>'+m(pT)+'</b></td><td><b>0.00</b></td><td><b>0.00</b></td></tr>';
 rows+='<tr><td colspan="3"><b>Closing Balance</b></td><td><b>'+m(opening+rT-pT)+'</b></td><td></td><td><b>0.00</b></td><td></td></tr>';
-$('cashList').innerHTML='<div style="background:#fff;color:#000;padding:10px;overflow:hidden">'
-+'<div style="text-align:center"><b>প্রত্যাশা সমবায় সমিতি</b><br>রাজুরিয়া, জামতলী, বিরল, দিনাজপুর।<br><b>নগদ ও ব্যাংক হিসাব বিবরণী</b><br><b>হাতে নগদ: '+m(cash)+'</b></div>'
-+'<div style="text-align:center"><b>Date: '+fd(from||today())+' to '+fd(to||today())+'</b></div>'
-+'<table style="font-size:9px;width:100%;table-layout:fixed;word-break:break-word"><tr><th rowspan="2">Voucher No</th><th rowspan="2">Account Name</th><th rowspan="2">Description</th><th colspan="2">Cash</th><th colspan="2">Bank</th></tr>'
+$('cashList').innerHTML='<div style="background:#fff;color:#000;padding:10px;overflow-x:auto">'
++'<div style="text-align:center;min-width:640px"><b>প্রত্যাশা সমবায় সমিতি</b><br>রাজুরিয়া, জামতলী, বিরল, দিনাজপুর।<br><b>নগদ ও ব্যাংক হিসাব বিবরণী</b><br><b>হাতে নগদ: '+m(cash)+'</b></div>'
++'<div style="text-align:center;min-width:640px"><b>Date: '+fd(from||today())+' to '+fd(to||today())+'</b></div>'
++'<table style="font-size:11px;width:100%;min-width:640px;table-layout:fixed;word-break:normal"><colgroup><col style="width:12%"><col style="width:16%"><col style="width:24%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:12%"></colgroup><tr><th rowspan="2">Voucher No</th><th rowspan="2">Account Name</th><th rowspan="2">Description</th><th colspan="2">Cash</th><th colspan="2">Bank</th></tr>'
 +'<tr><th>Receipt</th><th>Payment</th><th>Receipt</th><th>Payment</th></tr>'+rows+'</table>'
-+'<table style="font-size:11px;margin-top:30px"><tr><td>Prepared By<br><br>....................<br>Name &amp; Signature</td><td>Checked By<br><br>....................<br>Name &amp; Signature</td><td>Approved By<br><br>....................<br>Name &amp; Signature</td></tr></table></div>'}
++'<table style="font-size:11px;margin-top:30px;min-width:640px"><tr><td>Prepared By<br><br>....................<br>Name &amp; Signature</td><td>Checked By<br><br>....................<br>Name &amp; Signature</td><td>Approved By<br><br>....................<br>Name &amp; Signature</td></tr></table></div>'}
 function dlCash(){var b=new Blob(['<html><head><meta charset="utf-8"><style>table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:4px}</style></head><body>'+$('cashList').innerHTML+'</body></html>'],{type:'text/html'});
 var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='cashbook.html';a.click()}
 function renderLedger(){if(!$('ledgerList'))return;
@@ -572,13 +576,6 @@ Array.prototype.forEach.call(c.children,function(el){
 el.style.display=el.textContent.toLowerCase().includes(q)?'':'none'})})});
 }
 show('home');
-<script>
-var st=document.createElement('style');
-st.textContent='#cashList{overflow-x:auto}#cashList table{transform:none!important;width:100%!important;min-width:640px!important;white-space:normal!important;table-layout:fixed!important}#cashList td,#cashList th{font-size:11px!important;padding:6px 4px!important;word-break:normal!important}#cashList th:nth-child(1){width:12%}#cashList th:nth-child(2){width:16%}#cashList th:nth-child(3){width:24%}#cashList th:nth-child(4),#cashList th:nth-child(5),#cashList th:nth-child(6),#cashList th:nth-child(7){width:12%}#cashList td:nth-child(4),#cashList td:nth-child(5),#cashList td:nth-child(6),#cashList td:nth-child(7){white-space:nowrap!important}';
-document.head.appendChild(st);
-var expCard=document.getElementById('expenseList').closest('.card');
-document.getElementById('tab-reports').appendChild(expCard);
-renderCash();
 </script>
 </body>
 </html>
