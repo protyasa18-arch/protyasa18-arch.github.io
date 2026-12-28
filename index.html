@@ -1121,4 +1121,26 @@ setInterval(function(){
 #finalReport2 .rrow{display:grid!important;grid-template-columns:1fr 70px 95px;align-items:center}
 #finalReport2 .rrow span:nth-child(2){text-align:center}
 #finalReport2 .rrow span:nth-child(3){text-align:right}
-</style>
+</style><script>
+setInterval(function(){
+  function num(s){return parseFloat(String(s).replace(/[০-৯]/g,function(d){return '০১২৩৪৫৬৭৮৯'.indexOf(d)}).replace(/[^0-9.\-]/g,''))||0}
+  function fmt(n){return n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}
+  document.querySelectorAll('.rrow').forEach(function(h){
+    if(!(/Description/.test(h.textContent)&&/Receipt/.test(h.textContent)&&/Payment/.test(h.textContent)))return;
+    var box=h.parentNode;
+    box.querySelectorAll('input[placeholder*="খুঁজুন"]').forEach(function(i){i.remove()});
+    if(box.previousElementSibling&&box.previousElementSibling.tagName==='INPUT')box.previousElementSibling.remove();
+    var bal=0;
+    box.querySelectorAll('.rrow').forEach(function(r){
+      var c=r.querySelectorAll('span'); if(c.length<5)return;
+      var desc=c[1].textContent.trim(),rec=num(c[2].textContent),pay=num(c[3].textContent);
+      if(/Opening/i.test(desc)){bal=num(c[4].textContent);return}
+      if(!rec&&!pay)return;
+      if(pay>0&&(!desc||desc==='-')){r.style.display='none';return}
+      r.style.display='';
+      bal+=rec-pay;
+      c[4].textContent=fmt(bal);
+    });
+  });
+},800);
+</script>
