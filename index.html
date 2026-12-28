@@ -631,15 +631,16 @@ if(box&&box.innerHTML!==html)box.innerHTML=html;
 },900);
 </script>
 <script>
-setInterval(function(){
-var box=document.getElementById('zReport');
-if(!box||!box.innerHTML)return;
-if(document.getElementById('zFrozen'))return;
+var zCopy=null;
 var s=document.createElement('style');
 s.textContent='#zReport{display:none!important}';
 document.head.appendChild(s);
-var copy=box.cloneNode(true);
-copy.id='zFrozen';
-box.parentNode.insertBefore(copy,box);
-},1000);
+function zPlace(){
+var box=document.getElementById('zReport');
+if(!box||!box.innerHTML)return;
+if(!zCopy){zCopy=box.cloneNode(true);zCopy.id='zFrozen';}
+if(!document.getElementById('zFrozen'))box.parentNode.insertBefore(zCopy,box);
+}
+setInterval(zPlace,1000);
+new MutationObserver(zPlace).observe(document.body,{childList:true,subtree:true});
 </script></body></html>
