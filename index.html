@@ -636,7 +636,7 @@ var zTimer=setInterval(function(){
 try{
 if(!window.DB||!DB.members)return;
 var old=document.getElementById('zReport');
-if(old)old.style.display='none';
+if(old)old.remove();
 var tr=DB.transactions||[];
 var owner=tr.filter(function(t){return t.type==='owner_deposit'}).reduce(function(s,t){return s+Number(t.amount||0)},0);
 if(!owner)return;
