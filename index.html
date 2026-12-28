@@ -17,7 +17,9 @@ button.orange{background:#ea580c}
 .stat{background:#dcfce7;padding:12px;border-radius:12px;text-align:center}
 .stat span{display:block;font-size:14px}.stat b{font-size:20px;color:#14532d}
 .box{background:#f0fdf4;border:1px solid #bbf7d0;padding:10px;border-radius:10px;margin:6px 0}
-table{border-collapse:collapse;margin:8px 0;white-space:nowrap;transform:scale(.5);transform-origin:top left;width:200%}
+table{border-collapse:collapse;margin:8px 0;width:100%}
+#cashList{overflow-x:auto}
+#cashList table{min-width:640px}
 th,td{border:1px solid #ccc;padding:6px 4px;text-align:left;font-size:12px}
 th{background:#14532d;color:#fff}
 .in{color:#16a34a;font-weight:bold}.out{color:#dc2626;font-weight:bold}
@@ -32,7 +34,7 @@ nav button.active{background:#16a34a}
 #lock input,#lock select{max-width:340px;text-align:center;font-size:18px}
 #lock button{width:100%;max-width:340px;background:#fff;color:#14532d;font-weight:bold}
 #logo,#lockLogo{width:90px;height:90px;border-radius:50%;object-fit:cover;display:none}
-@media print{nav,#lock,button{display:none}body *{visibility:hidden}#cashList,#cashList *{visibility:visible}#cashList{position:absolute;top:0;left:0;width:100%}}
+@media print{nav,#lock,button{display:none}body *{visibility:hidden}#cashList,#cashList *,#report,#report *{visibility:visible}#cashList,#report{position:absolute;top:0;left:0;width:100%}}
 </style></head><body>
 <div id="lock"><span id="lockEmoji" style="font-size:70px">🌱</span>
 <img id="lockLogo"><h1>প্রত্যাশা সমবায় সমিতি</h1>
@@ -397,7 +399,7 @@ glist.forEach(function(e,i){var p=e.iso.split('-');
 rows+='<tr><td>'+(1101+i)+'-'+p[0]+'</td><td>'+e.name+'</td><td>'+(e.inAmt?'By receiving ':'To ')+e.name+'</td><td>'+m(e.inAmt)+'</td><td>'+m(e.outAmt)+'</td><td>0.00</td><td>0.00</td></tr>'});
 rows+='<tr><td colspan="3"><b>Sum Of Transaction</b></td><td><b>'+m(opening+rT)+'</b></td><td><b>'+m(pT)+'</b></td><td><b>0.00</b></td><td><b>0.00</b></td></tr>';
 rows+='<tr><td colspan="3"><b>Closing Balance</b></td><td><b>'+m(opening+rT-pT)+'</b></td><td></td><td><b>0.00</b></td><td></td></tr>';
-$('cashList').innerHTML='<div style="background:#fff;color:#000;padding:10px;overflow:hidden">'
+$('cashList').innerHTML='<div style="background:#fff;color:#000;padding:10px;overflow-x:auto">'
 +'<div style="text-align:center"><b>প্রত্যাশা সমবায় সমিতি</b><br>রাজুরিয়া, জামতলী, বিরল, দিনাজপুর।<br><b>নগদ ও ব্যাংক হিসাব বিবরণী</b><br><b>হাতে নগদ: '+m(cash)+'</b></div>'
 +'<div style="text-align:center"><b>Date: '+fd(from||today())+' to '+fd(to||today())+'</b></div>'
 +'<table style="font-size:9px;width:100%;table-layout:fixed;word-break:break-word"><tr><th rowspan="2">Voucher No</th><th rowspan="2">Account Name</th><th rowspan="2">Description</th><th colspan="2">Cash</th><th colspan="2">Bank</th></tr>'
@@ -571,5 +573,14 @@ inp.addEventListener('input',function(){var q=inp.value.trim().toLowerCase();
 Array.prototype.forEach.call(c.children,function(el){
 el.style.display=el.textContent.toLowerCase().includes(q)?'':'none'})})});
 }
+window.print=function(){
+var c='';
+if(!$('tab-reports').classList.contains('hidden')&&$('report').innerHTML)c=$('report').innerHTML;
+else if(!$('tab-cashbook').classList.contains('hidden'))c=$('cashList').innerHTML;
+else if($('receipt').innerHTML)c=$('receipt').innerHTML;
+else c=$('cashList').innerHTML||$('report').innerHTML;
+var w=window.open('','_blank');
+w.document.write('<html><head><meta charset="utf-8"><title>প্রত্যাশা সমবায় সমিতি</title><style>body{font-family:sans-serif}table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:6px;font-size:12px}th{background:#14532d;color:#fff}.box{border:1px solid #ccc;padding:10px}button{display:none}</style></head><body><h2 style="text-align:center">প্রত্যাশা সমবায় সমিতি</h2>'+c+'</body></html>');
+w.document.close();w.focus();setTimeout(function(){w.print()},500)};
 show('home');
 </script></body></html>
