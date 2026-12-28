@@ -740,4 +740,62 @@ setInterval(function(){if(inp.value)apply()},900)});
 setInterval(function(){report();search()},800);
 report();search();
 })();
+</script><script>
+(function(){
+var alias={'দুর্জয়':'Durjoy','বিদ্যানন':'Bidyanon','বিদ্যা':'Bidyanon','দয়াল':'Doyal'};
+function ownerOfType(t){t=typeName(t||'');
+if(t.indexOf('মৌসুমী')>-1)return 'Bidyanon';
+if(t.indexOf('মাসিক')>-1)return 'Doyal';
+return 'Durjoy'}
+function dashboard(){
+try{
+var me=alias[myStaff]||myStaff;
+if(!me||me==='ম্যানেজার')return;
+var mOwner={};
+loans.forEach(function(l){if(l.name&&!mOwner[l.name])mOwner[l.name]=ownerOfType(l.type)});
+[savings,shares,fdr,dps,insurance].forEach(function(arr){
+arr.forEach(function(x){if(x.name&&x.by&&x.by!=='ম্যানেজার'&&!mOwner[x.name])mOwner[x.name]=alias[x.by]||x.by})});
+var own=function(n){return mOwner[n]===me};
+var myMembers=members.filter(function(m){return own(m.name)});
+var myLoans=loans.filter(function(l){return own(l.name)});
+function set(id,v){var e=document.getElementById(id);if(e&&e.innerText!==v)e.innerText=v}
+set('tMember',String(myMembers.length));
+set('tSavings',myMembers.reduce(function(a,m){return a+(m.savings||0)},0)+'৳');
+set('tShare',shares.filter(function(s){return own(s.name)}).reduce(function(a,s){return a+s.amt},0)+'৳');
+set('tLoan',myLoans.reduce(function(a,l){return a+l.amt},0)+'৳');
+set('tCollect',myLoans.reduce(function(a,l){return a+paidOf(l)},0)+'৳');
+set('tDue',myLoans.reduce(function(a,l){return a+(l.due||0)},0)+'৳');
+set('tToday',hist.filter(function(h){return h.iso===today()&&(alias[h.by]||h.by)===me}).reduce(function(a,h){return a+h.amt},0)+'৳');
+set('tDps',dps.filter(function(d){return own(d.name)&&!d.closed}).reduce(function(a,d){return a+dpsPaid(d)},0)+'৳');
+set('tFdr',fdr.filter(function(f){return own(f.name)&&!f.closed}).reduce(function(a,f){return a+f.amt},0)+'৳');
+set('tIns',insurance.filter(function(i){return own(i.name)}).reduce(function(a,i){return a+i.amt},0)+'৳');
+set('tCash',entries().filter(function(e){return (alias[e.by]||e.by)===me}).reduce(function(a,e){return a+e.inAmt-e.outAmt},0)+'৳');
+set('tBank','0৳');
+var html=myLoans.filter(function(l){return l.due>0&&l.dueDate<today()})
+.map(function(l){return '<div class="box">🔴 '+l.name+' | বাকি '+l.due+'৳ | শেষ '+l.dueDate+'</div>'}).join('')||'বকেয়া নাই';
+var dl=document.getElementById('dueList');
+if(dl&&dl.innerHTML!==html)dl.innerHTML=html;
+}catch(e){}
+}
+function noReportSearch(){
+['finalReport','zReport','zFrozen'].forEach(function(id){
+var box=document.getElementById(id);if(!box)return;
+box.querySelectorAll('input').forEach(function(i){i.remove()})});
+}
+function dueSearch(){
+var dl=document.getElementById('dueList');
+if(!dl||document.getElementById('dueSearch'))return;
+var inp=document.createElement('input');
+inp.id='dueSearch';inp.type='text';
+inp.placeholder='🔍 বকেয়া সদস্যের নাম খুঁজুন';
+dl.parentNode.insertBefore(inp,dl);
+var apply=function(){var q=inp.value.trim().toLowerCase();
+Array.prototype.forEach.call(dl.children,function(el){
+el.style.display=el.textContent.toLowerCase().includes(q)?'':'none'})};
+inp.addEventListener('input',apply);
+setInterval(function(){if(inp.value)apply()},700);
+}
+setInterval(function(){dashboard();noReportSearch();dueSearch()},600);
+dashboard();noReportSearch();dueSearch();
+})();
 </script></body></html>
