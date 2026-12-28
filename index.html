@@ -133,11 +133,7 @@ nav button.active{background:#16a34a}
 <button class="small orange" onclick="cbAll()">সব</button>
 <button class="small" onclick="window.print()">🖨️ Print</button>
 <button class="small" onclick="dlCash()">⬇️ Download</button>
-<div id="cashList" style="margin-top:10px"></div></div>
-<div class="card"><h3>💸 খরচ</h3><input id="eTitle" placeholder="খরচের নাম">
-<input id="eAmount" type="number" placeholder="টাকা">
-<button class="orange" onclick="addExpense()">খরচ যোগ করুন</button>
-<div id="expenseList"></div></div></div>
+<div id="cashList" style="margin-top:10px"></div></div></div>
 <div id="tab-staff" class="hidden"><div class="card"><h3>👨‍💼 কর্মী যোগ</h3>
 <input id="stName" placeholder="নাম"><input id="stPhone" placeholder="মোবাইল">
 <select id="stRole"><option>মাঠকর্মী</option><option>হিসাবরক্ষক</option><option>ম্যানেজার</option></select>
@@ -170,7 +166,11 @@ nav button.active{background:#16a34a}
 <button class="small" onclick="showStaffReport()">স্টাফ অনুযায়ী</button>
 <button class="small orange" onclick="showCompile()">কম্পাইল</button>
 <button onclick="window.print()">🖨️ প্রিন্ট / PDF</button>
-<div id="report"></div></div></div>
+<div id="report"></div></div>
+<div class="card"><h3>💸 খরচ</h3><input id="eTitle" placeholder="খরচের নাম">
+<input id="eAmount" type="number" placeholder="টাকা">
+<button class="orange" onclick="addExpense()">খরচ যোগ করুন</button>
+<div id="expenseList"></div></div></div>
 <nav id="nav"></nav><script>
 var members=[],loans=[],hist=[],savings=[],shares=[],expenses=[],staff=[],salaries=[],dps=[],fdr=[],payouts=[],insurance=[];
 var settings={share:20,fdr:12,dps1:6,dps2:10,daily:14,weekly:20,monthly:20,openCash:0,openBank:0,ins:1},myStaff='ম্যানেজার',myRole='ম্যানেজার',ref=null;
