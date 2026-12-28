@@ -1093,6 +1093,30 @@ if(html!==last){last=html;box.innerHTML=html}
 }catch(e){}}
 setInterval(run,800);run();
 })();
+</script><script>
+setInterval(function(){
+  document.querySelectorAll('input[placeholder*="খুঁজুন"]').forEach(function(i){
+    var t=i.nextElementSibling;
+    if(t && t.tagName==='TABLE' && /Description/.test(t.textContent) && /Receipt/.test(t.textContent)) i.remove();
+  });
+  function num(s){return parseFloat(String(s).replace(/[০-৯]/g,function(d){return '০১২৩৪৫৬৭৮৯'.indexOf(d)}).replace(/[^0-9.\-]/g,''))||0}
+  function fmt(n){return n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}
+  document.querySelectorAll('table').forEach(function(t){
+    if(!(/Description/.test(t.textContent)&&/Receipt/.test(t.textContent)&&/Payment/.test(t.textContent)&&/Balance/.test(t.textContent)))return;
+    var bal=0,totR=0,totP=0;
+    t.querySelectorAll('tr').forEach(function(r){
+      var c=r.cells; if(!c||c.length<5)return;
+      var desc=c[1].textContent.trim(),rec=num(c[2].textContent),pay=num(c[3].textContent);
+      if(/Opening/i.test(desc)){bal=num(c[4].textContent);return}
+      if(!rec&&!pay)return;
+      if(pay>0&&(!desc||desc==='-')){r.style.display='none';return}
+      r.style.display='';
+      bal+=rec-pay; totR+=rec; totP+=pay;
+      c[4].textContent=fmt(bal);
+    });
+    t.dataset.totR=totR; t.dataset.totP=totP; t.dataset.bal=bal;
+  });
+},800);
 </script></body></html><style>
 #finalReport2 .rrow{display:grid!important;grid-template-columns:1fr 70px 95px;align-items:center}
 #finalReport2 .rrow span:nth-child(2){text-align:center}
