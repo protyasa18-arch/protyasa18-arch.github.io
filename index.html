@@ -632,7 +632,7 @@ if(box&&box.innerHTML!==html)box.innerHTML=html;
 </script>
 <script>
 for(var i=1;i<9999;i++)clearInterval(i);
-var zRun=0;
+var zRun=0,zLast='';
 var zTimer=setInterval(function(){
 try{
 if(!window.DB||!DB.members)return;
@@ -660,13 +660,13 @@ html+='সদস্য '+x[1]+': '+fmt(n)+'<br>';});
 var dn=tr.filter(function(t){return t.type==='dps'&&members.some(function(y){return y.id===t.memberId})}).reduce(function(s,t){return s+Number(t.amount||0)},0);
 html+='সদস্য DPS: '+fmt(dn)+'<hr>';});
 var box=document.getElementById('zReportFix');
-if(!box){box=document.createElement('div');box.id='zReportFix';box.className='card';}
+if(!box){box=document.createElement('div');box.id='zReportFix';box.className='card';zLast='';}
 var due=document.getElementById('dueList');
 if(due){var head=due.previousElementSibling;
 if(head&&box.nextElementSibling!==head)due.parentNode.insertBefore(box,head);}
-box.innerHTML=html;
+if(zLast!==html){box.innerHTML=html;zLast=html;}
 zRun++;
-if(zRun>=5)clearInterval(zTimer);
+if(zRun>=80)clearInterval(zTimer);
 }catch(e){}
 },700);
 </script></body></html>
