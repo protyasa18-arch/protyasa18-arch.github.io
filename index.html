@@ -631,16 +631,17 @@ if(box&&box.innerHTML!==html)box.innerHTML=html;
 },900);
 </script>
 <script>
-var zRun=0,zLast='';
-var zTimer=setInterval(function(){
+var zLast='';
+setInterval(function(){
 try{
 if(!window.DB||!DB.members)return;
+if(!document.getElementById('zHide')){var s=document.createElement('style');s.id='zHide';s.textContent='#zReport{display:none!important}#zReportFix{animation:none!important;transition:none!important}';document.head.appendChild(s);}
 var old=document.getElementById('zReport');
-if(!document.getElementById('zHide')){var s=document.createElement('style');s.id='zHide';s.textContent='#zReport{display:none!important}';document.head.appendChild(s);} if(old)old.remove();
+if(old)old.remove();
 var tr=DB.transactions||[];
 var owner=tr.filter(function(t){return t.type==='owner_deposit'}).reduce(function(s,t){return s+Number(t.amount||0)},0);
 if(!owner)return;
-if(typeof mOwner!=='undefined'&&mOwner)mOwner.textContent=fmt(owner);
+if(typeof mOwner!=='undefined'&&mOwner&&mOwner.textContent!==fmt(owner))mOwner.textContent=fmt(owner);
 var loans=DB.loans||[];
 var staffs=['বিদ্যানন','বিদ্যনন','রাজু','শাওন','সুমন'];
 var show=DB.members.filter(function(m){return staffs.indexOf(m.name)>=0});
@@ -659,13 +660,13 @@ html+='সদস্য '+x[1]+': '+fmt(n)+'<br>';});
 var dn=tr.filter(function(t){return t.type==='dps'&&members.some(function(y){return y.id===t.memberId})}).reduce(function(s,t){return s+Number(t.amount||0)},0);
 html+='সদস্য DPS: '+fmt(dn)+'<hr>';});
 var box=document.getElementById('zReportFix');
-if(!box){box=document.createElement('div');box.id='zReportFix';box.className='card';zLast='';}
 var due=document.getElementById('dueList');
-if(due){var head=due.previousElementSibling;
-if(head&&box.nextElementSibling!==head)due.parentNode.insertBefore(box,head);}
+if(!box||!due||box.nextElementSibling!==due.previousElementSibling){
+if(!box){box=document.createElement('div');box.id='zReportFix';box.style.cssText='background:#fff;border-radius:12px;padding:12px;margin:10px 0';}
+if(due)due.parentNode.insertBefore(box,due.previousElementSibling);
+zLast='';
+}
 if(zLast!==html){box.innerHTML=html;zLast=html;}
-zRun++;
-if(zRun>=80)clearInterval(zTimer);
 }catch(e){}
-},700);
+},1500);
 </script></body></html>
