@@ -632,7 +632,8 @@ if(box&&box.innerHTML!==html)box.innerHTML=html;
 </script>
 <script>
 for(var i=1;i<9999;i++)clearInterval(i);
-setInterval(function(){
+var zRun=0;
+var zTimer=setInterval(function(){
 try{
 if(!window.DB||!DB.members)return;
 var old=document.getElementById('zReport');
@@ -663,7 +664,9 @@ if(!box){box=document.createElement('div');box.id='zReportFix';box.className='ca
 var due=document.getElementById('dueList');
 if(due){var head=due.previousElementSibling;
 if(head&&box.nextElementSibling!==head)due.parentNode.insertBefore(box,head);}
-if(box.innerHTML!==html)box.innerHTML=html;
+box.innerHTML=html;
+zRun++;
+if(zRun>=5)clearInterval(zTimer);
 }catch(e){}
 },700);
 </script></body></html>
