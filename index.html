@@ -575,7 +575,7 @@ show('home');
 </script><script>
 var st=document.createElement('style');
 st.textContent='#cashList table{transform:none!important;width:100%!important;white-space:normal!important}#cashList td,#cashList th{font-size:11px!important;padding:6px 3px!important}';
-document.head.appendChild(st);
+document.head.appendChild(st);st.textContent+='#cashList table{table-layout:fixed!important}#cashList td,#cashList th{font-size:10px!important;padding:6px 2px!important;word-break:normal!important}#cashList td:nth-child(1),#cashList th:nth-child(1){width:13%}#cashList td:nth-child(2),#cashList th:nth-child(2){width:17%}#cashList td:nth-child(3),#cashList th:nth-child(3){width:22%}#cashList td:nth-child(4),#cashList td:nth-child(5),#cashList td:nth-child(6),#cashList td:nth-child(7){width:12%;white-space:nowrap!important}';
 var expCard=document.getElementById('expenseList').closest('.card');
 document.getElementById('tab-reports').appendChild(expCard);
 renderCash();
