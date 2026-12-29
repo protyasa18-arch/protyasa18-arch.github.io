@@ -588,4 +588,33 @@ var w=window.open('','_blank');
 w.document.write('<html><head><meta charset="utf-8"><title>প্রত্যাশা সমবায় সমিতি</title><style>body{font-family:sans-serif}table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:6px;font-size:12px}th{background:#14532d;color:#fff}.box{border:1px solid #ccc;padding:10px}button{display:none}</style></head><body><h2 style="text-align:center">প্রত্যাশা সমবায় সমিতি</h2>'+c+'</body></html>');
 w.document.close();w.focus();setTimeout(function(){w.print()},500)};
 show('home');
+</script><script>
+setInterval(function(){
+var mgr=(typeof myStaff!=='undefined'&&myStaff==='ম্যানেজার');
+var ids=['mName','mPhone','mNid','mType','mAddr',
+'sMember','sAmount','shMember','shAmount',
+'iMember','iAmount','iAutoAmt',
+'dMember','dAmount','dTerm','dStart',
+'fMember','fAmount','fStart',
+'lMember','lType','lAmount','lInterest','lInstall','lDue','calc',
+'cLoan','cAmount','receipt'];
+ids.forEach(function(id){
+var el=document.getElementById(id);
+if(el)el.style.display=mgr?'none':'';
+});
+var fns=['addMember','addSavings','addShare','addShareProfit',
+'addInsurance','autoInsurance','delAllInsurance',
+'addDps','addFdr','addLoan','collect()'];
+document.querySelectorAll('button').forEach(function(b){
+var oc=b.getAttribute('onclick')||'';
+if(fns.some(function(f){return oc.indexOf(f)>-1}))b.style.display=mgr?'none':'';
+});
+['tab-loan','tab-insurance'].forEach(function(id){
+var t=document.getElementById(id);
+if(t)t.querySelectorAll('label,h3').forEach(function(el){
+if(el.innerText.indexOf('শেষ তারিখ')>-1||el.innerText.indexOf('সবার বীমা')>-1)
+el.style.display=mgr?'none':'';
+});
+});
+},500);
 </script></body></html>
