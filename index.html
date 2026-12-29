@@ -196,6 +196,12 @@ if(!id){if(p==='9999'){myStaff='ম্যানেজার';myRole='ম্য�
 var s=staff.find(function(x){return x.id==id});
 if(s&&String(s.pin)===p){myStaff=s.name;myRole=s.role;enter()}else alert('ভুল PIN')}
 function enter(){$('lock').style.display='none';$('who').innerText='👤 '+myStaff+' ('+myRole+')'+(myStaff==='ম্যানেজার'?' | শুধু দেখা যাবে':'');try{render()}catch(e){alert('ঢুকেছেন, কিন্তু একটা হিসাব দেখাতে সমস্যা: '+e.message)}}
+function applyMgr(){var mgr=(myStaff==='ম্যানেজার'&&$('lock').style.display==='none');
+var allow=['backup','show(','dayOpen','dayClose','addStaff','delStaff','saveSettings','window.print','dlCash','cbToday','cbMonth','cbAll','setRange','showReceipt','showIncome','showBalance','showLoanReport','showStaffReport','showCompile','checkPin'];
+document.querySelectorAll('button').forEach(function(b){
+var oc=b.getAttribute('onclick')||'';
+var ok=allow.some(function(a){return oc.indexOf(a)>-1});
+b.style.display=(mgr&&!ok)?'none':''})}
 try{
 firebase.initializeApp({apiKey:"AIzaSyBo3ZpXN2fmhOdzApujd89Sl0THUYIzRwg",authDomain:"protyasha-somobay-somiti-12365.firebaseapp.com",databaseURL:"https://protyasha-somobay-somiti-12365-default-rtdb.firebaseio.com",projectId:"protyasha-somobay-somiti-12365",storageBucket:"protyasha-somobay-somiti-12365.firebasestorage.app",messagingSenderId:"406289545676",appId:"1:406289545676:web:4256c88fbee65ae1fe4569"});
 ref=firebase.database().ref('prottasha');
@@ -290,6 +296,7 @@ $('insuranceList').innerHTML=insurance.slice(-30).reverse().map(function(i){retu
 renderDps();renderFdr();renderLoan();renderStaff();renderCash();renderLedger();renderDay();renderStaffReport2();addSearches();
 $('historyList').innerHTML=hist.slice(-30).reverse().map(function(h){return '<div class="box">'+h.date+' | '+h.name+' | '+h.amt+'৳ | '+h.by+'</div>'}).join('');
 $('expenseList').innerHTML=expenses.slice(-20).reverse().map(function(e){return '<div class="box">'+e.date+' | '+e.title+' | '+e.amt+'৳ | '+e.by+'</div>'}).join('');
+applyMgr();
 }
 function addMember(){if(!$('mName').value)return alert('নাম দিন');
 members.push({id:Date.now(),name:$('mName').value,phone:$('mPhone').value,nid:$('mNid').value,type:$('mType').value,addr:$('mAddr').value,savings:0});
