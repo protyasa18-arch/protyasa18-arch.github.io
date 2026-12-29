@@ -617,4 +617,18 @@ el.style.display=mgr?'none':'';
 });
 });
 },500);
+</script><script>
+setInterval(function(){
+var mgr=(typeof myStaff!=='undefined'&&myStaff==='ম্যানেজার');
+document.querySelectorAll('input').forEach(function(el){
+if((el.placeholder||'').indexOf('এই তালিকায় খুঁজুন')>-1)
+el.style.display=mgr?'none':'';
+});
+var fns=['depositDps','closeDps','closeFdr','delLoan'];
+document.querySelectorAll('button').forEach(function(b){
+var oc=b.getAttribute('onclick')||'';
+if(fns.some(function(f){return oc.indexOf(f)>-1}))
+b.style.display=mgr?'none':'';
+});
+},500);
 </script></body></html>
