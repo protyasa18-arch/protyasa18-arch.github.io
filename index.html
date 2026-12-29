@@ -692,4 +692,33 @@ my.reduce(function(a,l){return a+paidOf(l)},0)+'৳';
 document.getElementById('tDue').innerText=
 my.reduce(function(a,l){return a+(l.due||0)},0)+'৳';
 },500);
+</script><script>
+// সবার আইডিতে সার্চ বার একটা, শেয়ারেও মোট একটা
+setInterval(function(){
+document.querySelectorAll('input').forEach(function(el){
+if((el.placeholder||'').indexOf('এই তালিকায় খুঁজুন')>-1){
+var n=el.nextElementSibling;
+if(n&&(n.id==='staffList'||n.id==='dueList'))el.style.display='';
+else el.remove();
+}
+});
+},500);
+
+// সব লোনে নিচের তালিকা শুধু নিজের ধরনের
+function myLoanTypes(){
+return {'Durjoy':['দৈনিক','সাপ্তাহিক'],'Bidyanon':['মৌসুমী'],'Doyal':['মাসিক']}[norm(myStaff)]||null}
+function myTypeLoan(l){var t=myLoanTypes();
+return !t||t.some(function(tp){return typeName(l.type).indexOf(tp)===0})}
+renderLoan=function(){
+$('loanList').innerHTML=loans.filter(myTypeLoan).slice().reverse().map(function(l){
+return '<div class="box"><b>'+l.name+'</b> '+typeName(l.type)+'<br>ঋণ '+l.amt+'৳ | মোট ফেরত '+(l.total||l.amt)+'৳ | আদায় '+paidOf(l)+'৳<br>বাকি '+(l.due||0)+'৳ | কিস্তি '+(l.per||'-')+'৳ | শেষ '+l.dueDate+'<br><button class="small orange" onclick="delLoan('+l.id+')">🗑️ মুছুন</button></div>'}).join('')||'ঋণ নাই'};
+// আদায়ের তালিকাতেও একই নিয়ম
+setInterval(function(){
+var s=document.getElementById('cLoan');if(!s)return;
+for(var i=s.options.length-1;i>=0;i--){
+var l=loans.find(function(x){return x.id==s.options[i].value});
+if(l&&!myTypeLoan(l))s.remove(i);
+}
+},500);
+render();
 </script></body></html>
