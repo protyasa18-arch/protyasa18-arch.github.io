@@ -195,7 +195,7 @@ function checkPin(){var id=$('loginStaff').value,p=String($('pin').value).trim()
 if(!id){if(p==='9999'){myStaff='ম্যানেজার';myRole='ম্যানেজার';enter()}else alert('ভুল PIN, ম্যানেজার PIN 9999');return}
 var s=staff.find(function(x){return x.id==id});
 if(s&&String(s.pin)===p){myStaff=s.name;myRole=s.role;enter()}else alert('ভুল PIN')}
-function enter(){$('lock').style.display='none';$('who').innerText='👤 '+myStaff+' ('+myRole+')';try{render()}catch(e){alert('ঢুকেছেন, কিন্তু একটা হিসাব দেখাতে সমস্যা: '+e.message)}}
+function enter(){$('lock').style.display='none';$('who').innerText='👤 '+myStaff+' ('+myRole+')'+(myStaff==='ম্যানেজার'?' | শুধু দেখা যাবে':'');try{render()}catch(e){alert('ঢুকেছেন, কিন্তু একটা হিসাব দেখাতে সমস্যা: '+e.message)}}
 try{
 firebase.initializeApp({apiKey:"AIzaSyBo3ZpXN2fmhOdzApujd89Sl0THUYIzRwg",authDomain:"protyasha-somobay-somiti-12365.firebaseapp.com",databaseURL:"https://protyasha-somobay-somiti-12365-default-rtdb.firebaseio.com",projectId:"protyasha-somobay-somiti-12365",storageBucket:"protyasha-somobay-somiti-12365.firebasestorage.app",messagingSenderId:"406289545676",appId:"1:406289545676:web:4256c88fbee65ae1fe4569"});
 ref=firebase.database().ref('prottasha');
@@ -206,12 +206,15 @@ for(var i=100;i<=1000;i+=100)$('dAmount').innerHTML+='<option value="'+i+'">ম�
 $('dStart').value=today();$('fStart').value=today();
 function showLogo(l){if(!l)return;$('logo').src=l;$('logo').style.display='inline-block';$('logoEmoji').style.display='none';$('lockLogo').src=l;$('lockLogo').style.display='block';$('lockEmoji').style.display='none'}
 function loadLogo(){try{showLogo(localStorage.getItem('prottasha_logo'))}catch(e){}}
-$('logoFile').onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(ev){try{localStorage.setItem('prottasha_logo',ev.target.result)}catch(x){}settings.logo=ev.target.result;showLogo(ev.target.result);if(ref)ref.child('settings/logo').set(ev.target.result);alert('লোগো সেভ হয়েছে, সব ফোনে দেখাবে')};r.readAsDataURL(f)};
+$('logoFile').onchange=function(e){if(myStaff!=='ম্যানেজার')return alert('লোগো শুধু ম্যানেজার বদলাতে পারবে');var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(ev){try{localStorage.setItem('prottasha_logo',ev.target.result)}catch(x){}settings.logo=ev.target.result;showLogo(ev.target.result);if(ref)ref.child('settings/logo').set(ev.target.result);alert('লোগো সেভ হয়েছে, সব ফোনে দেখাবে')};r.readAsDataURL(f)};
 loadLogo();
 function show(id){tabs.forEach(function(t){$('tab-'+t[0]).classList.add('hidden')});$('tab-'+id).classList.remove('hidden');
 document.querySelectorAll('nav button').forEach(function(b){b.classList.remove('active')});$('btn-'+id).classList.add('active');render()}
 function data(){return{members:members,loans:loans,hist:hist,savings:savings,shares:shares,expenses:expenses,staff:staff,salaries:salaries,dps:dps,fdr:fdr,payouts:payouts,insurance:insurance,settings:settings,lastBy:myStaff}}
+function mgrSave(){window._mgrAllow=1;save();window._mgrAllow=0}
 function save(){
+if(myStaff==='ম্যানেজার'&&!window._dayBypass&&!window._mgrAllow){
+alert('ম্যানেজার শুধু দেখতে পারবে, এন্ট্রি কর্মীর কোডে দিন');location.reload();return}
 if(settings.day&&settings.day.closed&&!window._dayBypass){
 alert('🔴 ডে ক্লোজ করা আছে। ম্যানেজার ডে ওপেন না করলে এন্ট্রি হবে না।');location.reload();return}
 if(ref)ref.set(data());render()}
@@ -226,9 +229,9 @@ fillSettings();loanDefaults();render()});
 function fillSettings(){$('setShare').value=settings.share;$('setFdr').value=settings.fdr;$('setDps1').value=settings.dps1;$('setDps2').value=settings.dps2;
 $('setDaily').value=settings.daily;$('setWeekly').value=settings.weekly;$('setMonthly').value=settings.monthly;
 $('setIns').value=settings.ins||1;$('openCash').value=settings.openCash||0;$('openBank').value=settings.openBank||0}
-function saveSettings(){var day=settings.day,logo=settings.logo;
+function saveSettings(){if(myStaff!=='ম্যানেজার')return alert('সেটিংস শুধু ম্যানেজার বদলাতে পারবে');var day=settings.day,logo=settings.logo;
 settings={share:+$('setShare').value,fdr:+$('setFdr').value,dps1:+$('setDps1').value,dps2:+$('setDps2').value,daily:+$('setDaily').value,weekly:+$('setWeekly').value,monthly:+$('setMonthly').value,ins:+$('setIns').value,openCash:+$('openCash').value,openBank:+$('openBank').value,day:day,logo:logo};
-save();alert('Save হয়েছে')}
+mgrSave();alert('Save হয়েছে')}
 function dpsPaid(d){return (d.deposits||[]).reduce(function(a,b){return a+b.amt},0)}
 function shareOf(name){return shares.filter(function(s){return s.name===name}).reduce(function(a,b){return a+b.amt},0)}
 function entries(){var e=[];
@@ -365,14 +368,14 @@ $('cAmount').value='';save()}
 function addExpense(){var t=$('eTitle').value,a=+$('eAmount').value;if(!t||!a)return alert('খরচের নাম ও টাকা দিন');
 expenses.push({title:t,amt:a,iso:today(),date:today(),by:myStaff});
 $('eTitle').value=$('eAmount').value='';save()}
-function addStaff(){if(!$('stName').value)return alert('নাম দিন');
+function addStaff(){if(myStaff!=='ম্যানেজার')return alert('কর্মী শুধু ম্যানেজার যোগ করতে পারবে');if(!$('stName').value)return alert('নাম দিন');
 staff.push({id:Date.now(),name:$('stName').value,phone:$('stPhone').value,role:$('stRole').value,salary:+$('stSalary').value,pin:$('stPin').value});
-$('stName').value=$('stPhone').value=$('stSalary').value=$('stPin').value='';save()}
+$('stName').value=$('stPhone').value=$('stSalary').value=$('stPin').value='';mgrSave()}
 function paySalary(id){var s=staff.find(function(x){return x.id===id});
 if(!confirm(s.name+' বেতন '+s.salary+'৳ দিবেন?'))return;
 salaries.push({name:s.name,amt:s.salary,iso:today(),by:myStaff});
 expenses.push({title:'বেতন - '+s.name,amt:s.salary,iso:today(),date:today(),by:myStaff});save()}
-function delStaff(id){if(!confirm('কর্মী মুছে ফেলবেন?'))return;staff=staff.filter(function(s){return s.id!==id});save()}
+function delStaff(id){if(myStaff!=='ম্যানেজার')return alert('কর্মী শুধু ম্যানেজার মুছতে পারবে');if(!confirm('কর্মী মুছে ফেলবেন?'))return;staff=staff.filter(function(s){return s.id!==id});mgrSave()}
 function renderStaff(){$('staffList').innerHTML=staff.map(function(s){
 return '<div class="box"><b>'+s.name+'</b> '+s.role+' | '+s.phone+'<br>বেতন '+s.salary+'৳ | PIN '+s.pin+'<br><button class="small" onclick="paySalary('+s.id+')">বেতন দিন</button> <button class="small orange" onclick="delStaff('+s.id+')">🗑️ মুছুন</button></div>'}).join('')||'কর্মী নাই'}
 function cbToday(){$('cbFrom').value=$('cbTo').value=today();renderCash()}
