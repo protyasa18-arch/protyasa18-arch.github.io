@@ -443,7 +443,7 @@ var rows=[['রিসিভ','টাকা','পেমেন্ট','টাক�
 ['সঞ্চয় জমা',rSav,'সঞ্চয় উত্তোলন',pSav],
 ['শেয়ার জমা',rSh,'শেয়ার উত্তোলন',pSh],
 ['কিস্তি আদায়',h.reduce(function(a,x){return a+x.amt},0),'ঋণ বিতরণ',l.reduce(function(a,x){return a+x.amt},0)],
-['বীমা',ins.reduce(function(a,x){return a+x.amt},0),'খরচ',ex.reduce(function(a,x){return a+x.amt},0)],
+rows.push([ex.length?'খরচ ('+ex.map(function(x){return x.title}).join(', ')+')':'খরচ',ex.reduce(function(s,x){return s+x.amt},0)]);
 ['DPS',dpsIn.reduce(function(a,x){return a+x.amt},0),'DPS/FDR ফেরত',pay.reduce(function(a,x){return a+x.amt},0)],
 ['FDR',f.reduce(function(a,x){return a+x.amt},0),'','']];
 var tr=rows.slice(1).reduce(function(a,r){return a+r[1]},0),tp=rows.slice(1).reduce(function(a,r){return a+r[3]},0);
