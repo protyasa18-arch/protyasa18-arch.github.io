@@ -675,4 +675,21 @@ n.nodeValue=n.nodeValue.replace(/যোগ:[^|]*/,'');
 }
 }
 },500);
+</script><script>
+setInterval(function(){
+if(typeof myStaff==='undefined'||myStaff==='ম্যানেজার')return;
+var me=norm(myStaff);
+var types={'Durjoy':['দৈনিক','সাপ্তাহিক'],'Bidyanon':['মৌসুমী'],'Doyal':['মাসিক']}[me];
+if(!types)return;
+var mOwner=ownerMap();
+var my=loans.filter(function(l){
+return mOwner[l.name]===me&&types.some(function(tp){
+return typeName(l.type).indexOf(tp)===0})});
+document.getElementById('tLoan').innerText=
+my.reduce(function(a,l){return a+l.amt},0)+'৳';
+document.getElementById('tCollect').innerText=
+my.reduce(function(a,l){return a+paidOf(l)},0)+'৳';
+document.getElementById('tDue').innerText=
+my.reduce(function(a,l){return a+(l.due||0)},0)+'৳';
+},500);
 </script></body></html>
