@@ -61,7 +61,7 @@ nav button.active{background:#16a34a}
 </div><h3>🚨 বকেয়া</h3><div id="dueList"></div></div></div>
 <div id="tab-member" class="hidden"><div class="card"><h3>👥 সদস্য যোগ</h3>
 <input id="mName" placeholder="নাম"><input id="mPhone" placeholder="মোবাইল">
-<input id="mNid" placeholder="NID"><input id="mAddr" placeholder="ঠিকানা">
+<input id="mNid" placeholder="NID"><select id="mType"><option>দৈনিক</option><option>মাসিক</option><option>সাপ্তাহিক</option><option>মৌসুমী</option></select><input id="mAddr" placeholder="ঠিকানা">
 <button onclick="addMember()">সদস্য যোগ করুন</button>
 <input id="q" placeholder="🔍 নাম / মোবাইল খুঁজুন" oninput="render()">
 <div id="memberList"></div></div></div>
@@ -287,7 +287,7 @@ $('historyList').innerHTML=hist.slice(-30).reverse().map(function(h){return '<di
 $('expenseList').innerHTML=expenses.slice(-20).reverse().map(function(e){return '<div class="box">'+e.date+' | '+e.title+' | '+e.amt+'৳ | '+e.by+'</div>'}).join('');
 }
 function addMember(){if(!$('mName').value)return alert('নাম দিন');
-members.push({id:Date.now(),name:$('mName').value,phone:$('mPhone').value,nid:$('mNid').value,addr:$('mAddr').value,savings:0});
+members.push({id:Date.now(),name:$('mName').value,phone:$('mPhone').value,nid:$('mNid').value,type:$('mType').value,addr:$('mAddr').value,savings:0});
 $('mName').value=$('mPhone').value=$('mNid').value=$('mAddr').value='';save()}
 function delMember(id){var m=members.find(function(x){return x.id===id});
 if(!confirm(m.name+' মুছে ফেলবেন?'))return;members=members.filter(function(x){return x.id!==id});save()}
