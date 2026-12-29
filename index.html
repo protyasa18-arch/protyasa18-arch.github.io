@@ -633,43 +633,45 @@ b.style.display=mgr?'none':'';
 },500);
 </script><script>
 setInterval(function(){
-var mgr=(typeof myStaff!=='undefined'&&myStaff==='ম্যানেজার');
-if(!mgr)return;
-// শেয়ারের নিচের দুইটা + আদায়ের ইতিহাস
+if(typeof myStaff==='undefined'||myStaff!=='ম্যানেজার')return;
+// ১. শেয়ারের নিচের দুইটা
 ['shareList','shareHist'].forEach(function(id){
 var el=document.getElementById(id);
-if(el)el.style.display='none';
+if(el){el.style.display='none';
+var p=el.previousElementSibling;
+if(p&&p.tagName==='INPUT')p.style.display='none';}
 });
-document.querySelectorAll('h1,h2,h3,h4,p,div,span').forEach(function(el){
-var t=el.innerText?el.innerText.trim():'';
-if(t==='কার কত শেয়ার'||t==='শেয়ারের ইতিহাস'||t==='আদায়ের ইতিহাস'){
-el.style.display='none';
-if(el.nextElementSibling)el.nextElementSibling.style.display='none';
-}
+// ৭. আদায়ের ইতিহাস
+var hist=document.getElementById('historyList');
+if(hist){hist.style.display='none';
+var hp=hist.previousElementSibling;
+if(hp&&hp.tagName==='INPUT')hp.style.display='none';}
+// হেডিংগুলো
+document.querySelectorAll('h3').forEach(function(h){
+var t=h.textContent;
+if(t.indexOf('কার কত শেয়ার')>-1||t.indexOf('শেয়ারের ইতিহাস')>-1||t.indexOf('আদায়ের ইতিহাস')>-1)
+h.style.display='none';
+// ৪,৫. শুধু খুলুন লেখাটা
+if(t.indexOf('DPS খুলুন')>-1)h.textContent=t.replace(' খুলুন','');
+if(t.indexOf('FDR খুলুন')>-1)h.textContent=t.replace(' খুলুন','');
+// ৬. শুধু দিন লেখাটা
+if(t.indexOf('ঋণ দিন')>-1)h.textContent=t.replace(' দিন','');
 });
-// সদস্যে মুছুন বাটন
+// ৩. সদস্যে মুছুন বাটন, ৪,৫ বাটনের খুলুন লেখা
 document.querySelectorAll('button').forEach(function(b){
 var oc=b.getAttribute('onclick')||'';
 if(oc.indexOf('delMember')>-1)b.style.display='none';
+if(oc.indexOf('addDps')>-1)b.textContent='DPS';
+if(oc.indexOf('addFdr')>-1)b.textContent='FDR';
 });
-// সদস্যে যোগ: তারিখ
-var mem=document.getElementById('memList');
+// ২. সদস্যে যোগ: থাকলে যাবে
+var mem=document.getElementById('memberList');
 if(mem){
-var walker=document.createTreeWalker(mem,NodeFilter.SHOW_TEXT);
-var node;
-while(node=walker.nextNode()){
-if(node.nodeValue.indexOf('যোগ:')>-1)
-node.nodeValue=node.nodeValue.replace(/যোগ:[^|]*/,'');
+var w=document.createTreeWalker(mem,NodeFilter.SHOW_TEXT),n;
+while(n=w.nextNode()){
+if(n.nodeValue.indexOf('যোগ:')>-1)
+n.nodeValue=n.nodeValue.replace(/যোগ:[^|]*/,'');
 }
 }
-// শুধু লেখা যাবে: খুলুন, দিন
-document.querySelectorAll('h1,h2,h3,h4,button').forEach(function(el){
-if(el.children.length>0)return;
-var t=el.innerText?el.innerText.trim():'';
-if(t==='খুলুন')el.innerText='';
-else if(t==='DPS খুলুন')el.innerText='DPS';
-else if(t==='FDR খুলুন')el.innerText='FDR';
-else if(t==='ঋণ দিন')el.innerText='ঋণ';
-});
 },500);
 </script></body></html>
